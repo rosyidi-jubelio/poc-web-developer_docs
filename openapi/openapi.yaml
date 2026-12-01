@@ -86,7 +86,7 @@ tags:
   - name: Auth
     description: OAuth token issuance for standalone apps
   - name: Merchant Info
-    description: The installing merchant's own profile and its subscription to the calling app
+    description: The installing merchant's own profile, its subscription to the calling app, and its stores
   - name: Categories
     description: "Catalog: Jubelio product categories (the merchant's category tree)"
   - name: Category Mappings
@@ -214,6 +214,60 @@ paths:
                   code: app_store_unavailable
                   message: app_store_unavailable
                 request_id: 3fa4c1e0-1234-4a5b-8c6d-c1d2e3f4a5b6
+  /stores:
+    parameters:
+      - $ref: "#/components/parameters/JblMerchantId"
+    get:
+      tags:
+        - Merchant Info
+      summary: List stores
+      description: |
+        Returns every store of the merchant in one list: internal stores
+        (`channel_id` 1) first, then stores connected to a marketplace. The
+        list is not paged and takes no parameters, so `meta` is `null`.
+
+        Use `store_id` to match the store on orders, prices and stock.
+        `channel_name` is `null` for internal stores.
+      operationId: listStores
+      security:
+        - oauth2:
+            - merchant.store.read
+      responses:
+        "200":
+          description: OK
+          headers:
+            X-Request-ID:
+              $ref: "#/components/headers/XRequestId"
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/Store"
+              example:
+                data:
+                  - store_id: 10
+                    store_name: Toko Pusat
+                    channel_id: 1
+                    channel_name: null
+                  - store_id: 55
+                    store_name: Kaos Hitam Official
+                    channel_id: 64
+                    channel_name: SHOPEE
+                meta: null
+                error: null
+                request_id: 3fa4c1e0-1234-4a5b-8c6d-c1d2e3f4a5b6
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
   /catalog/categories:
     parameters:
       - $ref: "#/components/parameters/JblMerchantId"
@@ -4626,6 +4680,7 @@ components:
             finance.supplier_payment.read: Read supplier payments
             finance.supplier_payment.create: Create supplier payments
             finance.tax.read: Read taxes
+            merchant.store.read: Read stores
             wms.location.read: Read locations
             wms.location.write: Manage locations
   parameters:
@@ -5057,6 +5112,25 @@ components:
             - $ref: "#/components/schemas/AppSubscription"
             - type: "null"
           description: The merchant's subscription to the calling app. `null` for a free app.
+    Store:
+      type: object
+      properties:
+        store_id:
+          type: integer
+          example: 55
+        store_name:
+          type: string
+          example: Kaos Hitam Official
+        channel_id:
+          type: integer
+          example: 64
+          description: "`1` for an internal store, otherwise the marketplace channel."
+        channel_name:
+          type:
+            - string
+            - "null"
+          example: SHOPEE
+          description: Marketplace name. `null` for an internal store.
     AppSubscription:
       type: object
       properties:
