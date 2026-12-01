@@ -227,7 +227,8 @@ paths:
         list is not paged and takes no parameters, so `meta` is `null`.
 
         Use `store_id` to match the store on orders, prices and stock.
-        `channel_name` is `null` for internal stores.
+        `channel_name` is `null` for internal stores. Inactive stores are
+        included, with `is_active: false`.
       operationId: listStores
       security:
         - oauth2:
@@ -255,10 +256,12 @@ paths:
                     store_name: Toko Pusat
                     channel_id: 1
                     channel_name: null
+                    is_active: true
                   - store_id: 55
                     store_name: Kaos Hitam Official
                     channel_id: 64
                     channel_name: SHOPEE
+                    is_active: true
                 meta: null
                 error: null
                 request_id: 3fa4c1e0-1234-4a5b-8c6d-c1d2e3f4a5b6
@@ -5131,6 +5134,10 @@ components:
             - "null"
           example: SHOPEE
           description: Marketplace name. `null` for an internal store.
+        is_active:
+          type: boolean
+          example: true
+          description: Whether the store is active in Jubelio.
     AppSubscription:
       type: object
       properties:
