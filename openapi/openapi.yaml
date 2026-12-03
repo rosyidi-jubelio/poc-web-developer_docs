@@ -12,7 +12,7 @@ info:
     (Categories, Category Mappings, Channel Categories, Products, Items, Price
     List, Price Adjustments, Promotions) and the WMS module (Locations, Orders,
     Picking, Packing, Shipments, Inbound, Putaway, Purchase Returns, Transfers Out)
-    are complete. Auth, Merchant Info, Orders, Finance and Reference are
+    are complete. Auth, Merchant Info, Finance and Reference are
     still a representative slice that establishes the contract shape.
 
     Catalog naming: a product is an `item_group` (`item_group_id`,
@@ -1231,7 +1231,7 @@ paths:
       operationId: replaceProductImages
       security:
         - oauth2:
-            - catalog.product.image.write
+            - catalog.product_image.write
       requestBody:
         required: true
         content:
@@ -1282,7 +1282,7 @@ paths:
       operationId: updateProductSkus
       security:
         - oauth2:
-            - catalog.product.sku.write
+            - catalog.product_sku.write
       requestBody:
         required: true
         content:
@@ -1354,7 +1354,7 @@ paths:
       operationId: uploadImage
       security:
         - oauth2:
-            - catalog.product.image.write
+            - catalog.product_image.write
       requestBody:
         required: true
         content:
@@ -9503,14 +9503,39 @@ components:
           tokenUrl: https://open-api-auth.qm-staging-k8s.jubelio.io/oauth/token
           refreshUrl: https://open-api-auth.qm-staging-k8s.jubelio.io/oauth/token
           scopes:
-            category.read: Read categories and category mappings
-            category.write: Manage categories and category mappings
-            product.read: Read products
-            product.write: Manage products
-            product.sku.write: Update product SKUs
-            product.image.write: Manage product images
+            merchant.store.read: Read stores
+            catalog.category.read: Read categories and category mappings
+            catalog.category.write: Manage categories and category mappings
+            catalog.product.read: Read products
+            catalog.product.write: Manage products
+            catalog.product_image.write: Manage product images
+            catalog.product_sku.write: Update product SKUs
             catalog.price.read: Read prices and price adjustments
             catalog.price.write: Create price adjustments
+            catalog.promotion.read: Read online promotions and SKUs that can be promoted
+            catalog.promotion.write: Create online slash-price promotions
+            wms.location.read: Read locations, their bins, default bin and items on stock
+            wms.order_tracking.write: Add or change the tracking number of orders
+            wms.shipping_label.write: Print shipping labels
+            wms.picklist.read: Read picklists and orders to pick
+            wms.picklist.write: Create picklists, pick orders, scan serial or batch numbers and change the picker
+            wms.packlist.read: Read packlists and orders to pack
+            wms.packlist.write: Create packlists, update packed quantities and delete packlists
+            wms.shipment.read: Read shipping manifests and orders ready to ship
+            wms.shipment.write: Create shipping manifests, add or remove manifest orders, delete and print manifests
+            wms.purchase_order.read: Read purchase orders to receive
+            wms.purchase_order.write: Receive purchase orders (creates a bill)
+            wms.transfer_in.read: Read transfers in transit to receive
+            wms.transfer_in.write: Receive transfers (creates an incoming transfer)
+            wms.online_channel_return.read: Read order lines returned on a marketplace
+            wms.item_receive.read: Read received documents (bills, transfers and sales returns)
+            wms.item_receive.write: Receive sales returns and print item barcodes of received bills
+            wms.putaway.read: Read putaways
+            wms.putaway.write: Create putaways, place items of putaways and finish them
+            wms.purchase_return.read: Read warehouse purchase returns, suppliers and bills to return
+            wms.purchase_return.write: Create warehouse purchase returns
+            wms.transfer_out.read: Read transfers out
+            wms.transfer_out.write: Create transfers out and print their delivery notes
             finance.account.read: Read accounts
             finance.asset.read: Read fixed assets
             finance.bill.read: Read bills
@@ -9538,29 +9563,6 @@ components:
             finance.supplier_payment.read: Read supplier payments
             finance.supplier_payment.create: Create supplier payments
             finance.tax.read: Read taxes
-            merchant.store.read: Read stores
-            wms.location.read: Read locations, their bins, default bin and items on stock
-            wms.order_tracking.write: Add or change the tracking number of orders
-            wms.shipping_label.write: Print shipping labels
-            wms.picklist.read: Read picklists and orders to pick
-            wms.picklist.write: Create picklists, pick orders, scan serial or batch numbers and change the picker
-            wms.packlist.read: Read packlists and orders to pack
-            wms.packlist.write: Create packlists, update packed quantities and delete packlists
-            wms.shipment.read: Read shipping manifests and orders ready to ship
-            wms.shipment.write: Create shipping manifests, add or remove manifest orders, delete and print manifests
-            wms.purchase_order.read: Read purchase orders to receive
-            wms.purchase_order.write: Receive purchase orders (creates a bill)
-            wms.transfer_in.read: Read transfers in transit to receive
-            wms.transfer_in.write: Receive transfers (creates an incoming transfer)
-            wms.online_channel_return.read: Read order lines returned on a marketplace
-            wms.item_receive.read: Read received documents (bills, transfers and sales returns)
-            wms.item_receive.write: Receive sales returns and print item barcodes of received bills
-            wms.putaway.read: Read putaways
-            wms.putaway.write: Create putaways, place items of putaways and finish them
-            wms.purchase_return.read: Read warehouse purchase returns, suppliers and bills to return
-            wms.purchase_return.write: Create warehouse purchase returns
-            wms.transfer_out.read: Read transfers out
-            wms.transfer_out.write: Create transfers out and print their delivery notes
   parameters:
     JblMerchantId:
       name: x-jbl-merchant-id
