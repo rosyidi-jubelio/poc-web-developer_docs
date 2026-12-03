@@ -15,19 +15,15 @@ export JUBELIO_API_BASE="https://poc-open-api.qm-staging-k8s.jubelio.io/openapi/
 
 ## 1. Get tokens
 
-After a merchant installs your app, your redirect URI receives a `code`. Exchange it from your
-backend:
+When a merchant installs your app, Jubelio calls your install callback with a `code`. Exchange it
+from your backend before the callback answers:
 
 ```bash
 curl -X POST "$JUBELIO_AUTH_BASE/oauth/token" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "grant_type": "authorization_code",
-    "code": "<code from the redirect>",
-    "client_id": "<your client id>",
-    "client_secret": "<your client secret>",
-    "redirect_uri": "https://app.example.com/oauth/callback"
-  }'
+  --data-urlencode "grant_type=authorization_code" \
+  --data-urlencode "code=<code from the install callback>" \
+  --data-urlencode "client_id=<your client id>" \
+  --data-urlencode "client_secret=<your client secret>"
 ```
 
 ```json
@@ -37,7 +33,7 @@ curl -X POST "$JUBELIO_AUTH_BASE/oauth/token" \
   "token_type": "Bearer",
   "expires_in": 21600,
   "merchant_id": "7K2QX9M4BDH3",
-  "scopes": ["product.read"]
+  "scopes": ["catalog.product.read"]
 }
 ```
 

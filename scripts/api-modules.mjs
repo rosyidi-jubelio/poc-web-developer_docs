@@ -1,6 +1,6 @@
 // How spec tags map to folders under docs/api/. A module without `flat` is split into
 // sub-modules by `sub`, or by the first path segment when `sub` is not set
-// (/transfer-orders/{id} goes to transfer-orders). With `prefix`, the segment after the prefix
+// (/stores/{id} goes to stores). With `prefix`, the segment after the prefix
 // is used (/finance/bills/{id} goes to bills). Several tags can share one module.
 // Set `publish: false` to keep a module out of the public reference.
 export const MODULES = {
@@ -11,7 +11,15 @@ export const MODULES = {
   Categories: { dir: 'catalogue', label: 'Catalogue', position: 3, sub: 'categories' },
   'Category Mappings': { dir: 'catalogue', label: 'Catalogue', position: 3, sub: 'category-mappings' },
   'Channel Categories': { dir: 'catalogue', label: 'Catalogue', position: 3, sub: 'channel-categories' },
-  WMS: { dir: 'wms', label: 'WMS', position: 4 },
+  Promotions: { dir: 'catalogue', label: 'Catalogue', position: 3, sub: 'promotions' },
+  'WMS Locations': { dir: 'wms', label: 'WMS', position: 4, sub: 'locations' },
+  'WMS Orders': { dir: 'wms', label: 'WMS', position: 4, sub: 'orders' },
+  'WMS Picking': { dir: 'wms', label: 'WMS', position: 4, sub: 'picking' },
+  'WMS Packing': { dir: 'wms', label: 'WMS', position: 4, sub: 'packing' },
+  'WMS Shipments': { dir: 'wms', label: 'WMS', position: 4, sub: 'shipments' },
+  'WMS Inbound': { dir: 'wms', label: 'WMS', position: 4, sub: 'inbound' },
+  'WMS Putaway': { dir: 'wms', label: 'WMS', position: 4, sub: 'putaway' },
+  'WMS Outbound': { dir: 'wms', label: 'WMS', position: 4, sub: 'outbound' },
   Finance: { dir: 'finance', label: 'Finance', position: 5, prefix: '/finance' },
   Reference: { dir: 'reference', label: 'Reference', position: 6, flat: true },
   Orders: { dir: 'orders', label: 'Orders', position: 7, flat: true, publish: false },
@@ -24,8 +32,15 @@ export const SUBMODULES = {
   categories: { label: 'Categories', position: 3 },
   'category-mappings': { label: 'Category mappings', position: 4 },
   'channel-categories': { label: 'Channel categories', position: 5 },
+  promotions: { label: 'Promotions', position: 6 },
   locations: { label: 'Locations', position: 1 },
-  'transfer-orders': { label: 'Transfer orders', position: 2 },
+  orders: { label: 'Orders', position: 2 },
+  picking: { label: 'Picking', position: 3 },
+  packing: { label: 'Packing', position: 4 },
+  shipments: { label: 'Shipments', position: 5 },
+  inbound: { label: 'Inbound', position: 6 },
+  putaway: { label: 'Putaway', position: 7 },
+  outbound: { label: 'Outbound', position: 8 },
   invoices: { label: 'Invoices', position: 1 },
   'sales-returns': { label: 'Sales returns', position: 2 },
   bills: { label: 'Bills', position: 3 },

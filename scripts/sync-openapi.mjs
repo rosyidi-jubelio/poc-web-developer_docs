@@ -201,7 +201,9 @@ async function writeTestingTool(doc, groups) {
           description: prm.description ?? prm.schema?.description ?? '',
           example: prm.example ?? prm.schema?.example ?? prm.schema?.default ?? '',
         }));
-        const json = op.requestBody?.content?.['application/json'];
+        const content = op.requestBody?.content ?? {};
+        const form = content['application/x-www-form-urlencoded'];
+        const json = content['application/json'] ?? form;
         const firstExample = json?.examples && Object.values(json.examples)[0]?.value;
         const body = json ? firstExample ?? json.example ?? sample(json.schema) : undefined;
         const id = op.operationId ?? `${method}-${p}`;
@@ -218,6 +220,7 @@ async function writeTestingTool(doc, groups) {
           scopes: scopesOf(op),
           parameters,
           body: body === undefined ? null : JSON.stringify(body, null, 2),
+          form: !content['application/json'] && Boolean(form),
         });
       }
     }

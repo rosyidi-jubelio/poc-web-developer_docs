@@ -23,10 +23,12 @@ Click **Create app**. The wizard has five steps, and you can save a draft at any
 | 4. Assets & support | Visibility (public or private), screenshots, support contacts and a demo account for the reviewer. |
 | 5. Monetization | Free, or subscription plans you define. |
 
-When a merchant installs your app, Jubelio sends the authorization code to your redirect URI.
-Unless your app version sets its own, the redirect URI is `/oauth/callback` on the origin of your
-launch URL: an app at `https://app.example.com/dashboard` receives codes at
-`https://app.example.com/oauth/callback`.
+When a merchant installs your app, Jubelio calls your install callback, server to server, with the
+authorization code. The install callback is the redirect URI of your app version. Unless the
+version sets its own, it is `/oauth/callback` on the origin of your launch URL: an app at
+`https://app.example.com/dashboard` receives codes at `https://app.example.com/oauth/callback`.
+It must be HTTPS on a public address. See [Authentication](../authentication.md) for what the
+callback must do.
 
 ## 3. Get your credentials
 
@@ -41,7 +43,8 @@ are signed with the new secret right away, so verify with both secrets during th
 
 Every developer gets one sandbox: a test merchant with dummy data, shared by all your apps. Create
 it from the **Sandbox** page, then install a draft or rejected app into it from the app page. You
-own the sandbox, so the install needs no consent screen.
+own the sandbox, so the install needs no consent screen. Dev Console then opens your install
+callback with the `code` in your browser, so you can watch the exchange.
 
 Your app uses the same Client ID, Client secret and API base URL in the sandbox. Sandbox merchant
 IDs start with `SBX-`. A token from the sandbox does not work for a real merchant, and the other way

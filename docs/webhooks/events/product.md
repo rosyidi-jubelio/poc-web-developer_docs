@@ -51,6 +51,6 @@ Sent when a product is deleted. The record no longer exists, so remove it on you
 
 ## Read the record
 
-Call [`GET /products`](/docs/api/catalogue/products/list-products) with the access token and `x-jbl-merchant-id` of the merchant in the payload, and find the product whose `product_id` equals `item_group_id`.
+Call [`GET /catalog/products/{item_group_id}`](/docs/api/catalogue/products/get-product) with the `item_group_id` from the payload, and the access token and `x-jbl-merchant-id` of the merchant in the payload.
 
 See [Webhooks](../overview.md) for headers, verification and retries.

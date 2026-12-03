@@ -96,9 +96,9 @@ writes the derived files to `spec/` (gitignored) and the API reference goes to `
 
 The API reference mirrors the Open API modules. `scripts/api-modules.mjs` maps each spec tag to
 a module folder. Modules that are not `flat` are split into sub-modules by the first path segment,
-so `/transfer-orders` and `/transfer-orders/{id}` both land in `wms/transfer-orders`. A tag can
-also set its sub-module with `sub`, which is how the several Catalogue tags (all under
-`/catalog/...`) get their own folders. A tag with `prefix` uses the segment after it, so
+so `/stores` and `/stores/{id}` would both land in `merchant/stores`. A tag can also set its
+sub-module with `sub`, which is how the several Catalogue tags (all under `/catalog/...`) and WMS
+tags (all under `/wms/...`) get their own folders. A tag with `prefix` uses the segment after it, so
 Finance paths (all under `/finance/...`) split by their second segment:
 
 ```
@@ -110,8 +110,15 @@ docs/api/
   catalogue/categories/    Catalogue > Categories
   catalogue/category-mappings/   Catalogue > Category mappings
   catalogue/channel-categories/  Catalogue > Channel categories
+  catalogue/promotions/    Catalogue > Promotions
   wms/locations/           WMS > Locations
-  wms/transfer-orders/     WMS > Transfer orders
+  wms/orders/              WMS > Orders
+  wms/picking/             WMS > Picking
+  wms/packing/             WMS > Packing
+  wms/shipments/           WMS > Shipments
+  wms/inbound/             WMS > Inbound
+  wms/putaway/             WMS > Putaway
+  wms/outbound/            WMS > Outbound
   finance/invoices/        Finance > Invoices
   finance/...              Finance > Sales returns, Bills, Payments, Contacts, Assets, ...
   finance/accounts/        Finance > Accounts

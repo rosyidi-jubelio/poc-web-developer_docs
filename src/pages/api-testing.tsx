@@ -25,8 +25,18 @@ type Operation = {
   auth: boolean;
   parameters: Param[];
   body: string | null;
+  form: boolean;
 };
 type JsonMode = 'pretty' | 'minified';
+
+function formFields(json: string): Record<string, string> | null {
+  try {
+    const parsed = JSON.parse(json);
+    return Object.fromEntries(Object.entries(parsed).map(([k, v]) => [k, String(v)]));
+  } catch {
+    return null;
+  }
+}
 type Result = {status: number; statusText: string; ms: number; headers: [string, string][]; body: string};
 
 const operations = tool.operations as Operation[];
@@ -113,7 +123,7 @@ export default function ApiTesting(): ReactNode {
     }
     if (op.auth && token) headers.Authorization = `Bearer ${token}`;
     if (merchantParam && merchantId) headers[MERCHANT_HEADER] = merchantId;
-    if (hasBody) headers['Content-Type'] = 'application/json';
+    if (hasBody) headers['Content-Type'] = op.form ? 'application/x-www-form-urlencoded' : 'application/json';
     const qs = query.toString();
     const url = `${baseUrl.replace(/\/$/, '')}${path}${qs ? `?${qs}` : ''}`;
     return {url, headers, body: hasBody ? body : undefined};
@@ -130,7 +140,10 @@ export default function ApiTesting(): ReactNode {
     ...Object.entries(request.headers).map(
       ([k, v]) => `  -H "${k}: ${k === 'Authorization' ? 'Bearer <access_token>' : v}"`,
     ),
-    ...(request.body ? [`  -d '${formatJson(request.body, 'minified') ?? request.body}'`] : []),
+    ...(request.body && op.form
+      ? Object.entries(formFields(request.body) ?? {}).map(([k, v]) => `  --data-urlencode "${k}=${v}"`)
+      : []),
+    ...(request.body && !op.form ? [`  -d '${formatJson(request.body, 'minified') ?? request.body}'`] : []),
   ].join(' \\\n');
 
   const responseText = result ? formatJson(result.body, responseMode) : null;
@@ -153,7 +166,7 @@ export default function ApiTesting(): ReactNode {
       const res = await fetch(request.url, {
         method: op.method,
         headers: request.headers,
-        body: request.body,
+        body: request.body && op.form ? new URLSearchParams(formFields(request.body) ?? {}) : request.body,
       });
       const text = await res.text();
       setResult({
