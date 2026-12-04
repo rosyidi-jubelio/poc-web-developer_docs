@@ -831,9 +831,15 @@ body {
   font-size: 0.8rem;
 }
 
+.jbl-scopes-scroll {
+  overflow-x: auto;
+  margin-bottom: var(--ifm-spacing-vertical);
+}
+
 .jbl-scopes-table {
   display: table;
   width: 100%;
+  margin-bottom: 0;
 }
 
 .jbl-scopes-table td {
@@ -850,6 +856,17 @@ body {
 
 .jbl-scopes-table td:nth-child(2) {
   width: 11rem;
+}
+
+@media (max-width: 600px) {
+  .jbl-scopes-table td:nth-child(2) {
+    width: auto;
+  }
+
+  .jbl-scopes-table td:first-child code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
 
 .jbl-scopes-table td:first-child code {

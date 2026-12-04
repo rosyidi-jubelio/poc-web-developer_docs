@@ -43,38 +43,40 @@ export default function ScopeTable(): ReactNode {
           <Heading as="h3" id={`module-${prefix}`}>
             {group.label}
           </Heading>
-          <table className="jbl-scopes-table">
-            <thead>
-              <tr>
-                <th>Scope</th>
-                <th>Allows</th>
-                <th>Endpoints</th>
-              </tr>
-            </thead>
-            <tbody>
-              {group.rows.map(({scope, ops}) => (
-                <tr key={scope.code} id={scope.code}>
-                  <td>
-                    <code>{scope.code}</code>
-                  </td>
-                  <td>{scope.name}</td>
-                  <td>
-                    <ul className="jbl-scopes-endpoints">
-                      {ops.map((op) => (
-                        <li key={op.id}>
-                          <span
-                            className={`jbl-endpoint__method jbl-endpoint__method--${op.method.toLowerCase()}`}>
-                            {op.method === 'DELETE' ? 'DEL' : op.method}
-                          </span>
-                          {op.doc ? <Link to={op.doc}>{op.summary}</Link> : op.summary}
-                        </li>
-                      ))}
-                    </ul>
-                  </td>
+          <div className="jbl-scopes-scroll">
+            <table className="jbl-scopes-table">
+              <thead>
+                <tr>
+                  <th>Scope</th>
+                  <th>Allows</th>
+                  <th>Endpoints</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {group.rows.map(({scope, ops}) => (
+                  <tr key={scope.code} id={scope.code}>
+                    <td>
+                      <code>{scope.code}</code>
+                    </td>
+                    <td>{scope.name}</td>
+                    <td>
+                      <ul className="jbl-scopes-endpoints">
+                        {ops.map((op) => (
+                          <li key={op.id}>
+                            <span
+                              className={`jbl-endpoint__method jbl-endpoint__method--${op.method.toLowerCase()}`}>
+                              {op.method === 'DELETE' ? 'DEL' : op.method}
+                            </span>
+                            {op.doc ? <Link to={op.doc}>{op.summary}</Link> : op.summary}
+                          </li>
+                        ))}
+                      </ul>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </section>
       ))}
     </>
