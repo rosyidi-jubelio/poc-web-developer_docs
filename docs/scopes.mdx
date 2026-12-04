@@ -1,0 +1,35 @@
+---
+title: Scopes
+sidebar_position: 4
+---
+
+import ScopeTable from '@site/src/components/ScopeTable';
+
+# Scopes
+
+A scope is a permission your app asks for. Every endpoint needs exactly one scope, and an access
+token can only call the endpoints whose scope the merchant approved.
+
+## How your app gets scopes
+
+1. Pick the scopes your app needs in Dev Console, in the **Scopes & webhook** step. See
+   [Create an app](./getting-started/create-an-app.md).
+2. The merchant sees them when installing your app and approves them.
+3. The token response from `POST /oauth/token` lists the approved scopes in `scopes`. See
+   [Authentication](./authentication.md).
+
+Ask only for the scopes your app uses. Adding a scope later means submitting a new app version,
+which is reviewed, and merchants approve its scopes with that version.
+
+A call to an endpoint whose scope the token does not have gets `403` with
+`error.code: endpoint_not_authorized`. The message names the missing scope.
+
+## All scopes
+
+Every API reference page shows its scope under **Required scope**. The table below lists every
+scope and the endpoints it unlocks. The token endpoint needs no scope.
+
+A `write` or `create` scope does not include reading: an app that lists products and updates them
+needs both `catalog.product.read` and `catalog.product.write`.
+
+<ScopeTable />

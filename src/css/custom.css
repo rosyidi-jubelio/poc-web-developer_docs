@@ -811,20 +811,67 @@ body {
 }
 
 .jbl-scope__chip {
-  font-weight: 600;
   color: #4d6474;
   background: #f3f5f7;
   border-radius: 0.25rem;
   padding: 0.2rem 0.55rem;
 }
 
+.jbl-scope__chip:hover {
+  color: var(--jbl-primary);
+  text-decoration: none;
+  background: #eef1fe;
+}
+
 .jbl-scope__chip code {
-  font-weight: 400;
-  color: #6b7785;
+  color: inherit;
   background: none;
   border: none;
   padding: 0;
   font-size: 0.8rem;
+}
+
+.jbl-scopes-table {
+  display: table;
+  width: 100%;
+}
+
+.jbl-scopes-table td {
+  vertical-align: top;
+}
+
+.jbl-scopes-table tr[id] {
+  scroll-margin-top: calc(var(--ifm-navbar-height) + 1rem);
+}
+
+.jbl-scopes-table tr:target td {
+  background: #eef1fe;
+}
+
+.jbl-scopes-table td:nth-child(2) {
+  width: 11rem;
+}
+
+.jbl-scopes-table td:first-child code {
+  white-space: nowrap;
+}
+
+.jbl-scopes-endpoints {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.jbl-scopes-endpoints li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0.15rem 0;
+}
+
+.jbl-scopes-endpoints .jbl-endpoint__method {
+  min-width: 2.9rem;
+  font-size: 0.65rem;
 }
 
 .jbl-scope__none {

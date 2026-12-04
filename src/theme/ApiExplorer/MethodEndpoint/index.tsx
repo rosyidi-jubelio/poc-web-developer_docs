@@ -50,9 +50,9 @@ export default function MethodEndpoint({method, path}: {method: string; path: st
           <span className="jbl-scope__label">Required scope:</span>
           {op.scopes.length > 0 ? (
             op.scopes.map((s) => (
-              <span key={s.code} className="jbl-scope__chip">
-                {s.name} (<code>{s.code}</code>)
-              </span>
+              <Link key={s.code} className="jbl-scope__chip" to={`/docs/scopes#${s.code}`}>
+                <code>{s.code}</code>
+              </Link>
             ))
           ) : (
             <span className="jbl-scope__none">None, any valid access token</span>

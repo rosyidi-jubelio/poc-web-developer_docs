@@ -10,6 +10,7 @@ const sidebars: SidebarsConfig = {
       items: ['getting-started/create-an-app', 'getting-started/first-api-call'],
     },
     'authentication',
+    'scopes',
     'embedded-apps',
     {
       type: 'category',

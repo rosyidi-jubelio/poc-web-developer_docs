@@ -110,7 +110,7 @@ refresh token**. Always save the new refresh token and use it next time.
 | 400 | `missing_merchant` | Add the `Jubelio-Merchant-Id` header. |
 | 401 | `invalid_token` | Refresh the token, and check the token and `merchant_id` belong to the same merchant. |
 | 402 | `subscription_inactive` | The merchant's subscription to your app is not active. |
-| 403 | `endpoint_not_authorized` | Your app does not have the scope this endpoint needs. |
+| 403 | `endpoint_not_authorized` | Your app does not have the scope this endpoint needs. See [Scopes](./scopes.mdx). |
 
 ## Good practice
 

@@ -129,7 +129,7 @@ paths:
     post:
       tags:
         - Auth
-      summary: Issue an access token
+      summary: Issue an Access Token
       description: |
         Called by the app's own backend when its install callback receives
         `code`, after the merchant approves the install. Jubelio calls the
@@ -186,7 +186,7 @@ paths:
     get:
       tags:
         - Merchant Info
-      summary: Get merchant profile
+      summary: Get Merchant Profile
       description: |
         Returns the profile of the merchant the current access token was
         granted for, together with that merchant's subscription to the
@@ -243,7 +243,7 @@ paths:
     get:
       tags:
         - Merchant Info
-      summary: List stores
+      summary: List Stores
       description: |
         Returns every store of the merchant in one list: internal stores
         (`channel_id` 1) first, then stores connected to a marketplace. The
@@ -300,7 +300,7 @@ paths:
     get:
       tags:
         - Categories
-      summary: List categories
+      summary: List Categories
       description: |
         Paginated list of the merchant's categories, sorted by `full_category_name` ascending.
       operationId: listCategories
@@ -339,7 +339,7 @@ paths:
     post:
       tags:
         - Categories
-      summary: Create category
+      summary: Create Category
       description: |
         Creates a category. Only available for merchants with custom categories
         enabled; otherwise returns `409 custom_category_disabled`.
@@ -409,7 +409,7 @@ paths:
     get:
       tags:
         - Categories
-      summary: Get category
+      summary: Get Category
       operationId: getCategory
       security:
         - oauth2:
@@ -442,7 +442,7 @@ paths:
     put:
       tags:
         - Categories
-      summary: Update category
+      summary: Update Category
       description: |
         Full replace: both `category_name` and `parent_id` are required.
         Only available for merchants with custom categories enabled.
@@ -519,7 +519,7 @@ paths:
     get:
       tags:
         - Categories
-      summary: List child categories
+      summary: List Child Categories
       description: |
         Direct children of the category, sorted by name. Not paginated (`meta` is null).
         `GET /catalog/categories/0/children` returns the root categories (start of the tree).
@@ -561,7 +561,7 @@ paths:
     get:
       tags:
         - Categories
-      summary: Get category path
+      summary: Get Category Path
       description: |
         Path from the root category down to this category (inclusive), for
         breadcrumbs. Example: `[Fashion, Pria, Kaos]`. Not paginated.
@@ -602,7 +602,7 @@ paths:
     get:
       tags:
         - Category Mappings
-      summary: List category mappings
+      summary: List Category Mappings
       description: |
         Leaf categories with their marketplace mappings, sorted by `full_category_name`.
         `mappings` only contains channels that are mapped and enabled for the
@@ -643,7 +643,7 @@ paths:
     post:
       tags:
         - Category Mappings
-      summary: Map a category
+      summary: Map a Category
       description: |
         Creates or replaces the mapping of a category for one channel (idempotent):
         send `category_id`, `channel_id` and `channel_category_id` in the body.
@@ -720,7 +720,7 @@ paths:
     get:
       tags:
         - Category Mappings
-      summary: List attribute mappings
+      summary: List Attribute Mappings
       description: Jubelio attributes of the category and the marketplace attribute each one maps to on this channel.
       operationId: listAttributeMappings
       security:
@@ -765,7 +765,7 @@ paths:
     get:
       tags:
         - Category Mappings
-      summary: List attribute options
+      summary: List Attribute Options
       description: Attributes available on the mapped marketplace category. Not paginated.
       operationId: listAttributeOptions
       security:
@@ -806,7 +806,7 @@ paths:
     get:
       tags:
         - Category Mappings
-      summary: List variation mappings
+      summary: List Variation Mappings
       description: Jubelio variations of the category and the marketplace variation each one maps to on this channel.
       operationId: listVariationMappings
       security:
@@ -851,7 +851,7 @@ paths:
     get:
       tags:
         - Category Mappings
-      summary: List variation options
+      summary: List Variation Options
       description: Variations available on the mapped marketplace category. Not paginated.
       operationId: listVariationOptions
       security:
@@ -898,7 +898,7 @@ paths:
     get:
       tags:
         - Channel Categories
-      summary: Get marketplace category
+      summary: Get Marketplace Category
       description: |
         Marketplace category master data, the same for all merchants. Returns the
         category, its ancestors (root down to the direct parent) and its direct children.
@@ -946,7 +946,7 @@ paths:
     get:
       tags:
         - Products
-      summary: List products
+      summary: List Products
       description: |
         Paginated list of products, newest change first (`last_modified` descending).
         `status` selects the product list:
@@ -1022,7 +1022,7 @@ paths:
     post:
       tags:
         - Products
-      summary: Create product
+      summary: Create Product
       description: |
         Creates a product with its images and SKUs. `sell_price` (product and SKUs)
         is the initial price only; prices are changed later through the price API.
@@ -1132,7 +1132,7 @@ paths:
     get:
       tags:
         - Products
-      summary: Get product
+      summary: Get Product
       operationId: getProduct
       security:
         - oauth2:
@@ -1160,7 +1160,7 @@ paths:
     put:
       tags:
         - Products
-      summary: Update product info
+      summary: Update Product Info
       description: |
         Partial update of product-level fields; send at least one field. Images and
         SKUs are not changed (use `/images` and `/skus`). The price cannot be changed
@@ -1220,7 +1220,7 @@ paths:
     put:
       tags:
         - Products
-      summary: Replace product images
+      summary: Replace Product Images
       description: |
         Replaces the whole set of product images (1-9), in the given order. Images with
         a URL that already exists keep their id; images not in the list are removed.
@@ -1271,7 +1271,7 @@ paths:
     put:
       tags:
         - Products
-      summary: Update product SKUs
+      summary: Update Product SKUs
       description: |
         Sends the full list of SKUs:
         - existing SKUs (with `item_id`) **must all be sent**: SKUs cannot be removed.
@@ -1344,7 +1344,7 @@ paths:
     post:
       tags:
         - Products
-      summary: Upload image
+      summary: Upload Image
       description: |
         Uploads one image file and returns its URL and thumbnail. Use the URL in
         `POST /catalog/products` and `PUT /catalog/products/{item_group_id}/images`.
@@ -1519,7 +1519,7 @@ paths:
     get:
       tags:
         - Prices
-      summary: List online prices
+      summary: List Online Prices
       description: |
         One row per SKU: the default price and the price per connected store (enabled
         channels only). Sorted by `item_code`.
@@ -1587,7 +1587,7 @@ paths:
     get:
       tags:
         - Prices
-      summary: List offline prices per location
+      summary: List Offline Prices per Location
       description: |
         One row per SKU with the price per active location. A location without its own
         price shows the SKU default price (`location_item_price_id: null`). Sorted by `item_code`.
@@ -1644,7 +1644,7 @@ paths:
     get:
       tags:
         - Prices
-      summary: List SKUs on promotion
+      summary: List SKUs on Promotion
       description: |
         SKUs in promotions that are running now (started and not ended). One row per SKU
         per promotion, so a SKU can appear more than once.
@@ -1713,7 +1713,7 @@ paths:
     get:
       tags:
         - Prices
-      summary: List price sync failures
+      summary: List Price Sync Failures
       description: |
         The latest failed price sync per product per store (enabled channels only), newest
         first.
@@ -1782,7 +1782,7 @@ paths:
     get:
       tags:
         - Prices
-      summary: List price adjustments
+      summary: List Price Adjustments
       description: Price adjustment documents, newest transaction first.
       operationId: listPriceAdjustments
       security:
@@ -1832,7 +1832,7 @@ paths:
     post:
       tags:
         - Prices
-      summary: Create online price adjustment
+      summary: Create Online Price Adjustment
       description: |
         Creates an online price adjustment document (auto-numbered) and applies the prices:
         - `sell_price`: SKU default price. Allowed for any active SKU, also one not yet
@@ -1905,7 +1905,7 @@ paths:
     post:
       tags:
         - Prices
-      summary: Create offline price adjustment
+      summary: Create Offline Price Adjustment
       description: |
         Creates an offline price adjustment document (auto-numbered) and sets the price per
         location (outlet / warehouse).
@@ -1974,7 +1974,7 @@ paths:
     get:
       tags:
         - Prices
-      summary: Get price adjustment
+      summary: Get Price Adjustment
       operationId: getPriceAdjustment
       security:
         - oauth2:
@@ -2011,7 +2011,7 @@ paths:
     get:
       tags:
         - Prices
-      summary: List price adjustment items
+      summary: List Price Adjustment Items
       description: |
         SKUs of the adjustment with the price and sync status per store/location.
         Sync status is not available for adjustments older than 90 days.
@@ -2056,7 +2056,7 @@ paths:
     get:
       tags:
         - Promotions
-      summary: List online promotions
+      summary: List Online Promotions
       description: |
         Promotions on online stores (marketplace / Jubelio Store). Newest `start_date` first.
         Filter `type=slash-price` for the promotions created with
@@ -2137,7 +2137,7 @@ paths:
     get:
       tags:
         - Promotions
-      summary: List SKUs that can be promoted on a store
+      summary: List SKUs That Can Be Promoted on a Store
       description: |
         SKUs that can go into `items[]` of `POST /catalog/promotions/online/slash-price` for one
         store: sellable, not archived, linked to the store, listed on it (`sell_here`) and with a
@@ -2213,7 +2213,7 @@ paths:
     post:
       tags:
         - Promotions
-      summary: Create online slash-price promotion
+      summary: Create Online Slash-Price Promotion
       description: |
         Slash price on exactly one store. Channels: Lazada, Blibli, Shopee, Woocommerce, TikTok,
         Jubelio Store.
@@ -2336,7 +2336,7 @@ paths:
     get:
       tags:
         - WMS Locations
-      summary: List locations
+      summary: List Locations
       description: |
         Locations of the merchant (warehouses, stores and marketplace
         fulfillment locations), active and inactive. Locations are read only:
@@ -2385,7 +2385,7 @@ paths:
     get:
       tags:
         - WMS Locations
-      summary: Get a location
+      summary: Get a Location
       description: |
         A location with its contact details and its bins (storage slots).
         By default the bins come as one flat list in `bins`, each with the
@@ -2444,7 +2444,7 @@ paths:
     get:
       tags:
         - WMS Locations
-      summary: Get the default bin of a location
+      summary: Get the Default Bin of a Location
       description: |
         The default bin of a location: the bin stock goes to when no bin is
         chosen, the same bin flagged `is_default` in
@@ -2495,7 +2495,7 @@ paths:
     get:
       tags:
         - WMS Locations
-      summary: List items of a location
+      summary: List Items of a Location
       description: |
         Items that have stock history at the location (bundles and archived
         items excluded), sorted by item code, with their quantity in the
@@ -2557,7 +2557,7 @@ paths:
     post:
       tags:
         - WMS Orders
-      summary: Print shipping labels
+      summary: Print Shipping Labels
       description: |
         Prints the shipping labels of up to 100 sales orders, the way the
         warehouse screen in Jubelio does. Each order gets the document its
@@ -2646,7 +2646,7 @@ paths:
     put:
       tags:
         - WMS Orders
-      summary: Add or change the tracking number
+      summary: Add or Change the Tracking Number
       description: |
         Sets the tracking number (airway bill) and courier (`shipper`) of a sales order,
         like adding or changing the tracking number in the warehouse screen.
@@ -2726,7 +2726,7 @@ paths:
     get:
       tags:
         - WMS Picking
-      summary: List orders ready to pick
+      summary: List Orders Ready to Pick
       description: |
         Orders waiting to be picked, one row per order, newest transaction
         date first. These are paid, not canceled orders in warehouse status
@@ -2790,7 +2790,7 @@ paths:
     get:
       tags:
         - WMS Picking
-      summary: List picklists in progress
+      summary: List Picklists in Progress
       description: |
         Picklists being processed, one row per picklist, newest picklist
         first, in every location of the merchant. A picklist is listed while
@@ -2850,7 +2850,7 @@ paths:
     post:
       tags:
         - WMS Picking
-      summary: Create a picklist
+      summary: Create a Picklist
       description: |
         Creates a picklist straight from orders that are ready to pick (see
         `GET /wms/picklists/ready-to-pick`). The items, quantities and
@@ -2960,7 +2960,7 @@ paths:
     get:
       tags:
         - WMS Picking
-      summary: List orders finished picking
+      summary: List Orders Finished Picking
       description: |
         Orders done picking, one row per order, newest transaction date
         first. These are orders acknowledged by the channel in warehouse
@@ -3024,7 +3024,7 @@ paths:
     get:
       tags:
         - WMS Picking
-      summary: Get a picklist
+      summary: Get a Picklist
       description: |
         A picklist with one entry in `items` per order line to pick,
         including the bin, the picked quantity and the picked serial or
@@ -3075,7 +3075,7 @@ paths:
     get:
       tags:
         - WMS Picking
-      summary: Get an order for picking
+      summary: Get an Order for Picking
       description: |
         The order behind a row of `GET /wms/picklists/ready-to-pick` or
         `GET /wms/picklists/finished`: the same fields as
@@ -3125,7 +3125,7 @@ paths:
     put:
       tags:
         - WMS Picking
-      summary: Pick an order of a picklist
+      summary: Pick an Order of a Picklist
       description: |
         Records the picked quantity (and optionally the bin) of the lines of
         one order on a picklist (cluster picking). Only the lines sent
@@ -3225,7 +3225,7 @@ paths:
     post:
       tags:
         - WMS Picking
-      summary: Scan a serial or batch number
+      summary: Scan a Serial or Batch Number
       description: |
         Picks one unit of a picklist line by its serial number or batch
         number, like scanning in the Jubelio cluster picking screen. Send
@@ -3315,7 +3315,7 @@ paths:
     put:
       tags:
         - WMS Picking
-      summary: Change the picker of a picklist
+      summary: Change the Picker of a Picklist
       description: |
         Assigns another employee to pick a picklist that is not completed.
         An employee assigned to specific locations must be assigned to the
@@ -3385,7 +3385,7 @@ paths:
     get:
       tags:
         - WMS Packing
-      summary: List orders ready to pack
+      summary: List Orders Ready to Pack
       description: |
         Orders that are done picking and waiting to be packed (warehouse
         status `FINISH_PICK`, or `CANCEL_PACK` after their packlist was
@@ -3453,7 +3453,7 @@ paths:
     get:
       tags:
         - WMS Packing
-      summary: List orders being packed
+      summary: List Orders Being Packed
       description: |
         Orders that are being packed (warehouse status `PACK`), in every
         location of the merchant, newest transaction date first. One row per
@@ -3523,7 +3523,7 @@ paths:
     post:
       tags:
         - WMS Packing
-      summary: Start packing an order
+      summary: Start Packing an Order
       description: |
         Starts packing one order that is done picking (see
         `GET /wms/packlists/ready-to-pack`), the same as starting to pack an
@@ -3594,7 +3594,7 @@ paths:
     get:
       tags:
         - WMS Packing
-      summary: List orders finished packing
+      summary: List Orders Finished Packing
       description: |
         Orders done packing and not on a shipping manifest yet, in every
         location of the merchant, newest transaction date first: warehouse
@@ -3660,7 +3660,7 @@ paths:
     get:
       tags:
         - WMS Packing
-      summary: Get a packlist
+      summary: Get a Packlist
       description: |
         A packlist with its lines (`items`): the ordered and packed quantity
         of every order line. A packlist belongs to one order.
@@ -3704,7 +3704,7 @@ paths:
     delete:
       tags:
         - WMS Packing
-      summary: Delete a packlist
+      summary: Delete a Packlist
       description: |
         Deletes the packlist of an order that is being packed (warehouse status
         `PACK`) or packed and not on a shipping manifest yet (`FINISH_PACK` or
@@ -3769,7 +3769,7 @@ paths:
     get:
       tags:
         - WMS Packing
-      summary: Get an order for packing
+      summary: Get an Order for Packing
       description: |
         A sales order as the packing screen shows it: the same fields as
         `GET /finance/sales-orders/{id}`, plus the history of warehouse status
@@ -3820,7 +3820,7 @@ paths:
     patch:
       tags:
         - WMS Packing
-      summary: Update packed quantities
+      summary: Update Packed Quantities
       description: |
         Records packing progress, the same as scanning or editing the packed
         quantity on the packing screen in Jubelio. Send one of:
@@ -3908,7 +3908,7 @@ paths:
     get:
       tags:
         - WMS Shipments
-      summary: List orders ready to ship
+      summary: List Orders Ready to Ship
       description: |
         Orders that can go on a shipping manifest, newest transaction date
         first. One row per order. An order is ready to ship when it is packed
@@ -4001,7 +4001,7 @@ paths:
     get:
       tags:
         - WMS Shipments
-      summary: Get an order for shipping
+      summary: Get an Order for Shipping
       description: |
         A sales order as the shipping manifest screen shows it: the same
         fields as `GET /finance/sales-orders/{id}`, plus the history of
@@ -4051,7 +4051,7 @@ paths:
     get:
       tags:
         - WMS Shipments
-      summary: List shipping manifests
+      summary: List Shipping Manifests
       description: |
         Shipping manifests of one type, newest shipment date first.
 
@@ -4142,7 +4142,7 @@ paths:
     post:
       tags:
         - WMS Shipments
-      summary: Create a shipping manifest
+      summary: Create a Shipping Manifest
       description: |
         Creates a shipping manifest with an automatic manifest number from
         orders in `GET /wms/shipments/ready-to-ship`, the same as "Create
@@ -4223,7 +4223,7 @@ paths:
     get:
       tags:
         - WMS Shipments
-      summary: Get a shipping manifest
+      summary: Get a Shipping Manifest
       description: |
         A shipping manifest with its orders (`items`). Canceled orders are
         not listed. The same row can appear more than once in `items`.
@@ -4270,7 +4270,7 @@ paths:
     delete:
       tags:
         - WMS Shipments
-      summary: Delete a shipping manifest
+      summary: Delete a Shipping Manifest
       description: |
         Deletes an open shipping manifest, the same as deleting it on the
         shipping manifest screen in Jubelio. Its active orders are logged
@@ -4329,7 +4329,7 @@ paths:
     post:
       tags:
         - WMS Shipments
-      summary: Add orders to a shipping manifest
+      summary: Add Orders to a Shipping Manifest
       description: |
         Adds orders from `GET /wms/shipments/ready-to-ship` to an open
         manifest, the same as "Add to manifest" on the shipping manifest screen
@@ -4407,7 +4407,7 @@ paths:
     delete:
       tags:
         - WMS Shipments
-      summary: Remove an order from a shipping manifest
+      summary: Remove an Order from a Shipping Manifest
       description: |
         Takes one order off an open manifest, the same as removing it on the
         manifest detail page in Jubelio. The order is logged `CANCEL_SHIP` and
@@ -4474,7 +4474,7 @@ paths:
     get:
       tags:
         - WMS Shipments
-      summary: Print a shipping manifest
+      summary: Print a Shipping Manifest
       description: |
         The shipping manifest as a PDF (proof of handover to the courier), the
         same document as printing the manifest in Jubelio. The file is
@@ -4524,7 +4524,7 @@ paths:
     get:
       tags:
         - WMS Inbound
-      summary: List purchase orders to receive
+      summary: List Purchase Orders to Receive
       description: |
         Purchase orders with how much of them has been received, newest
         transaction date first. This is the first step of receiving from a
@@ -4610,7 +4610,7 @@ paths:
     get:
       tags:
         - WMS Inbound
-      summary: Get a purchase order to receive
+      summary: Get a Purchase Order to Receive
       description: |
         A purchase order with its lines: the same response as
         `GET /finance/purchase-orders/{id}`, under the receiving scope. Use
@@ -4660,7 +4660,7 @@ paths:
     post:
       tags:
         - WMS Inbound
-      summary: Receive goods from a purchase order
+      summary: Receive Goods from a Purchase Order
       description: |
         Receives goods of a purchase order into its location. Receiving creates
         a bill from the order with an automatic bill number, like "Receive" on
@@ -4768,7 +4768,7 @@ paths:
     get:
       tags:
         - WMS Inbound
-      summary: List transfers in transit to receive
+      summary: List Transfers in Transit to Receive
       description: |
         Transfers out between locations that are in transit (their delivery
         note was printed), with how much has been received at the destination,
@@ -4846,7 +4846,7 @@ paths:
     get:
       tags:
         - WMS Inbound
-      summary: Get a transfer in transit to receive
+      summary: Get a Transfer in Transit to Receive
       description: |
         A transfer out in transit with its lines (`items`). It can still be
         read once fully received. Send `item_transfer_detail_id` of a line as
@@ -4906,7 +4906,7 @@ paths:
     post:
       tags:
         - WMS Inbound
-      summary: Receive a transfer in transit
+      summary: Receive a Transfer in Transit
       description: |
         Receives goods of a transfer in transit at its destination location.
         Receiving creates an incoming transfer with an automatic number, like
@@ -4998,7 +4998,7 @@ paths:
     get:
       tags:
         - WMS Inbound
-      summary: List order lines returned on a marketplace
+      summary: List Order Lines Returned on a Marketplace
       description: |
         Sales order lines that the buyer returned on a marketplace, one row per
         order line, newest transaction date first. The `status` query
@@ -5098,7 +5098,7 @@ paths:
     get:
       tags:
         - WMS Inbound
-      summary: List received documents
+      summary: List Received Documents
       description: |
         Documents whose goods were received into a location, with how much of
         each is already put away to bins, newest transaction date first. This
@@ -5204,7 +5204,7 @@ paths:
     get:
       tags:
         - WMS Inbound
-      summary: Get a received bill
+      summary: Get a Received Bill
       description: |
         A bill with its lines, serial and batch numbers, and additional costs:
         the same response as `GET /finance/bills/{id}`, under the receiving
@@ -5251,7 +5251,7 @@ paths:
     get:
       tags:
         - WMS Inbound
-      summary: Print the item barcodes of a received bill
+      summary: Print the Item Barcodes of a Received Bill
       description: |
         Prints the item barcode labels of a received bill as a PDF, one label
         per received unit, like printing barcodes after receiving goods in
@@ -5301,7 +5301,7 @@ paths:
     get:
       tags:
         - WMS Inbound
-      summary: Get a received transfer
+      summary: Get a Received Transfer
       description: |
         An incoming transfer (goods received from a transfer in transit) with
         its lines (`items`) and the bins they were put away to. This is the
@@ -5352,7 +5352,7 @@ paths:
     get:
       tags:
         - WMS Inbound
-      summary: Find the invoices of an order to return
+      summary: Find the Invoices of an Order to Return
       description: |
         Looks up a sales order by its number and returns its invoices, each
         with its lines (`items`) and the qty already returned per line
@@ -5410,7 +5410,7 @@ paths:
     post:
       tags:
         - WMS Inbound
-      summary: Receive a sales return
+      summary: Receive a Sales Return
       description: |
         Receives returned goods by creating a sales return with an automatic
         return number, for an invoice or without one. The rules and response
@@ -5502,7 +5502,7 @@ paths:
     get:
       tags:
         - WMS Inbound
-      summary: Get a received sales return
+      summary: Get a Received Sales Return
       description: |
         A sales return with its lines, fees and additional costs: the same
         response as `GET /finance/sales-returns/{id}`, under the receiving
@@ -5548,7 +5548,7 @@ paths:
     get:
       tags:
         - WMS Putaway
-      summary: List putaways
+      summary: List Putaways
       description: |
         Putaways, newest first. A putaway moves received stock (bills,
         incoming transfers and sales returns of one location) into bins.
@@ -5629,7 +5629,7 @@ paths:
     post:
       tags:
         - WMS Putaway
-      summary: Create a putaway
+      summary: Create a Putaway
       description: |
         Creates a putaway with an automatic putaway number for received
         documents of one location that are not in a putaway yet. Use
@@ -5742,7 +5742,7 @@ paths:
     get:
       tags:
         - WMS Putaway
-      summary: Get a putaway
+      summary: Get a Putaway
       description: |
         A putaway with the received documents it covers, the items still
         waiting for a bin (`to_place`) and what is already in a bin
@@ -5789,7 +5789,7 @@ paths:
     post:
       tags:
         - WMS Putaway
-      summary: Put an item in a bin
+      summary: Put an Item in a Bin
       description: |
         Puts a quantity of one item of the putaway into a bin of the
         putaway location, the same as placing an item in the warehouse menu
@@ -5880,7 +5880,7 @@ paths:
     post:
       tags:
         - WMS Putaway
-      summary: Finish a putaway
+      summary: Finish a Putaway
       description: |
         Places everything still in `to_place` automatically, the same as
         finishing a putaway in the warehouse menu of Jubelio. Items already
@@ -5948,7 +5948,7 @@ paths:
     get:
       tags:
         - WMS Outbound
-      summary: List purchase returns (warehouse)
+      summary: List Purchase Returns (Warehouse)
       description: |
         Purchase returns as listed in the warehouse menu of Jubelio, newest
         transaction date first. The same fields as
@@ -6027,7 +6027,7 @@ paths:
     post:
       tags:
         - WMS Outbound
-      summary: Create a purchase return (warehouse)
+      summary: Create a Purchase Return (Warehouse)
       description: |
         Creates a purchase return from the warehouse, the same as
         `POST /finance/purchase-returns`: same body, same rules, same
@@ -6121,7 +6121,7 @@ paths:
     get:
       tags:
         - WMS Outbound
-      summary: List suppliers to return to
+      summary: List Suppliers to Return To
       description: |
         Step 1 of creating a purchase return from the warehouse: the
         suppliers, including contacts that are both supplier and customer,
@@ -6177,7 +6177,7 @@ paths:
     get:
       tags:
         - WMS Outbound
-      summary: List bills of a supplier to return from
+      summary: List Bills of a Supplier to Return From
       description: |
         Step 2 of creating a purchase return from the warehouse: the bills
         of the supplier (opening balances excluded), sorted by bill number,
@@ -6238,7 +6238,7 @@ paths:
     get:
       tags:
         - WMS Outbound
-      summary: List bill lines to return
+      summary: List Bill Lines to Return
       description: |
         Step 3 of creating a purchase return from the warehouse: the lines of
         a bill that still have quantity left to return. Lines fully returned
@@ -6297,7 +6297,7 @@ paths:
     get:
       tags:
         - WMS Outbound
-      summary: Get a purchase return (warehouse)
+      summary: Get a Purchase Return (Warehouse)
       description: |
         A purchase return with its lines and additional costs, the same as
         `GET /finance/purchase-returns/{id}`.
@@ -6340,7 +6340,7 @@ paths:
     get:
       tags:
         - WMS Outbound
-      summary: List transfers out not sent yet
+      summary: List Transfers Out Not Sent Yet
       description: |
         Transfers out created but not sent yet: the delivery note is not
         printed (the "not sent" tab of the warehouse menu in Jubelio), newest
@@ -6414,7 +6414,7 @@ paths:
     get:
       tags:
         - WMS Outbound
-      summary: List transfers out in transit
+      summary: List Transfers Out in Transit
       description: |
         Transfers out on their way: the delivery note is printed and the
         goods are not fully received at the destination yet (the "in
@@ -6489,7 +6489,7 @@ paths:
     get:
       tags:
         - WMS Outbound
-      summary: List finished transfers out
+      summary: List Finished Transfers Out
       description: |
         Transfers out received at the destination (the "finished" tab of the
         warehouse menu in Jubelio), newest transaction date first. One row
@@ -6563,7 +6563,7 @@ paths:
     post:
       tags:
         - WMS Outbound
-      summary: Create a transfer out
+      summary: Create a Transfer Out
       description: |
         Creates a transfer out with an automatic transfer number, the same
         as saving a transfer out in the warehouse menu of Jubelio. The new
@@ -6640,7 +6640,7 @@ paths:
     get:
       tags:
         - WMS Outbound
-      summary: Get a transfer out
+      summary: Get a Transfer Out
       description: |
         A transfer out with its lines (`items`). Internal transfers are not
         found. Whether the goods were received at the destination is shown
@@ -6688,7 +6688,7 @@ paths:
     post:
       tags:
         - WMS Outbound
-      summary: Print the delivery note of a transfer out
+      summary: Print the Delivery Note of a Transfer Out
       description: |
         Returns the delivery note of the transfer out as a file and marks
         the transfer printed. No request body.
@@ -6752,7 +6752,7 @@ paths:
     get:
       tags:
         - Finance
-      summary: List invoices
+      summary: List Invoices
       description: |
         Sales invoices, newest transaction date first.
       operationId: listInvoices
@@ -6832,7 +6832,7 @@ paths:
     post:
       tags:
         - Finance
-      summary: Create an invoice
+      summary: Create an Invoice
       description: |
         Creates a sales invoice with an automatic invoice number. Send
         quantities, prices and discounts only: line amounts, tax, totals and
@@ -6916,7 +6916,7 @@ paths:
     get:
       tags:
         - Finance
-      summary: Get an invoice
+      summary: Get an Invoice
       description: |
         An invoice with its lines, fees and additional costs. Cost of goods
         sold is not included; see `GET /finance/invoices/{id}/cogs`.
@@ -6959,7 +6959,7 @@ paths:
     get:
       tags:
         - Finance
-      summary: Get invoice cost of goods sold
+      summary: Get Invoice Cost of Goods Sold
       description: |
         Cost of goods sold (HPP) per invoice line: the item's average cost at
         the time the invoice was created. Its scope,
@@ -7004,7 +7004,7 @@ paths:
     get:
       tags:
         - Finance
-      summary: List sales returns
+      summary: List Sales Returns
       description: |
         Sales returns (credit notes), newest transaction date first.
       operationId: listSalesReturns
@@ -7078,7 +7078,7 @@ paths:
     post:
       tags:
         - Finance
-      summary: Create a sales return
+      summary: Create a Sales Return
       description: |
         Creates a sales return with an automatic return number, either for an
         invoice or without one. Line amounts, tax and totals are calculated by
@@ -7169,7 +7169,7 @@ paths:
     get:
       tags:
         - Finance
-      summary: Get a sales return
+      summary: Get a Sales Return
       description: A sales return with its lines, fees and additional costs.
       operationId: getSalesReturn
       security:
@@ -7210,7 +7210,7 @@ paths:
     get:
       tags:
         - Finance
-      summary: List bills
+      summary: List Bills
       description: |
         Purchase bills, newest transaction date first. Consignment bills are
         not included.
@@ -7278,7 +7278,7 @@ paths:
     post:
       tags:
         - Finance
-      summary: Create a bill
+      summary: Create a Bill
       description: |
         Creates a purchase bill from a supplier with an automatic bill number.
         Send quantities, prices and discounts only: line amounts, tax and
@@ -7366,7 +7366,7 @@ paths:
     get:
       tags:
         - Finance
-      summary: Get a bill
+      summary: Get a Bill
       description: A bill with its lines, serial and batch numbers, and additional costs.
       operationId: getBill
       security:
@@ -7407,7 +7407,7 @@ paths:
     get:
       tags:
         - Finance
-      summary: List purchase returns
+      summary: List Purchase Returns
       description: |
         Purchase returns (debit notes), newest transaction date first.
       operationId: listPurchaseReturns
@@ -7474,7 +7474,7 @@ paths:
     post:
       tags:
         - Finance
-      summary: Create a purchase return
+      summary: Create a Purchase Return
       description: |
         Creates a purchase return with an automatic return number, either for
         a bill or without one. Line amounts, tax and totals are calculated by
@@ -7560,7 +7560,7 @@ paths:
     get:
       tags:
         - Finance
-      summary: Get a purchase return
+      summary: Get a Purchase Return
       description: A purchase return with its lines and additional costs.
       operationId: getPurchaseReturn
       security:
@@ -7601,7 +7601,7 @@ paths:
     get:
       tags:
         - Finance
-      summary: List customer payments
+      summary: List Customer Payments
       description: |
         Payments received from customers against invoices, newest transaction
         date first. Includes payments made by marketplace settlements
@@ -7665,7 +7665,7 @@ paths:
     post:
       tags:
         - Finance
-      summary: Create a customer payment
+      summary: Create a Customer Payment
       description: |
         Records a payment received from a customer for one or more of their
         invoices, with an automatic payment number. Payments cannot be
@@ -7764,7 +7764,7 @@ paths:
     get:
       tags:
         - Finance
-      summary: Get a customer payment
+      summary: Get a Customer Payment
       description: A customer payment with its invoices and adjustments.
       operationId: getCustomerPayment
       security:
@@ -7805,7 +7805,7 @@ paths:
     get:
       tags:
         - Finance
-      summary: List supplier payments
+      summary: List Supplier Payments
       description: |
         Payments made to suppliers against bills, newest transaction date
         first. Purchase order down payments are not included.
@@ -7868,7 +7868,7 @@ paths:
     post:
       tags:
         - Finance
-      summary: Create a supplier payment
+      summary: Create a Supplier Payment
       description: |
         Records a payment made to a supplier for one or more of their bills,
         with an automatic payment number. Payments cannot be updated or
@@ -7966,7 +7966,7 @@ paths:
     get:
       tags:
         - Finance
-      summary: Get a supplier payment
+      summary: Get a Supplier Payment
       description: A supplier payment with its bills and adjustments.
       operationId: getSupplierPayment
       security:
@@ -8007,7 +8007,7 @@ paths:
     get:
       tags:
         - Finance
-      summary: List cash & bank transactions
+      summary: List Cash & Bank Transactions
       description: |
         Money received (`receive`) and money paid (`payment`) on Cash & Bank
         accounts, newest transaction date first. Customer and supplier
@@ -8076,7 +8076,7 @@ paths:
     post:
       tags:
         - Finance
-      summary: Create a cash & bank transaction
+      summary: Create a Cash & Bank Transaction
       description: |
         Records money received into (`receive`) or paid from (`payment`) a
         Cash & Bank account, with an automatic number (receives and payments
@@ -8157,7 +8157,7 @@ paths:
     get:
       tags:
         - Finance
-      summary: Get a cash & bank transaction
+      summary: Get a Cash & Bank Transaction
       description: A cash & bank transaction with its lines.
       operationId: getCashBankTransaction
       security:
@@ -8198,7 +8198,7 @@ paths:
     get:
       tags:
         - Finance
-      summary: List supplier contacts
+      summary: List Supplier Contacts
       description: |
         Suppliers, including contacts that are both supplier and customer,
         newest first. Contacts cannot be created or changed through the API.
@@ -8249,7 +8249,7 @@ paths:
     get:
       tags:
         - Finance
-      summary: Get a supplier contact
+      summary: Get a Supplier Contact
       description: A supplier with its addresses and payable account.
       operationId: getSupplierContact
       security:
@@ -8290,7 +8290,7 @@ paths:
     get:
       tags:
         - Finance
-      summary: List customer contacts
+      summary: List Customer Contacts
       description: |
         Customers, including contacts that are both customer and supplier,
         newest first. Contacts cannot be created or changed through the API.
@@ -8347,7 +8347,7 @@ paths:
     get:
       tags:
         - Finance
-      summary: Get a customer contact
+      summary: Get a Customer Contact
       description: A customer with its addresses, NPWP address and open balances.
       operationId: getCustomerContact
       security:
@@ -8388,7 +8388,7 @@ paths:
     get:
       tags:
         - Finance
-      summary: List sales orders
+      summary: List Sales Orders
       description: |
         Sales orders of all channels, newest transaction date first. Like in
         Jubelio, Shopee orders older than 90 days are not listed.
@@ -8464,7 +8464,7 @@ paths:
     post:
       tags:
         - Finance
-      summary: Create a sales order
+      summary: Create a Sales Order
       description: |
         Creates a manual sales order with an automatic order number, like the
         order editor in Jubelio. Orders cannot be updated, cancelled or deleted
@@ -8568,7 +8568,7 @@ paths:
     get:
       tags:
         - Finance
-      summary: Get a sales order
+      summary: Get a Sales Order
       description: A sales order with its lines, shipping and amounts. Phone numbers are masked.
       operationId: getSalesOrder
       security:
@@ -8609,7 +8609,7 @@ paths:
     get:
       tags:
         - Finance
-      summary: Get sales order escrow
+      summary: Get Sales Order Escrow
       description: |
         The escrow (what the marketplace pays out for the order) as Jubelio
         received it from the marketplace.
@@ -8663,7 +8663,7 @@ paths:
     get:
       tags:
         - Finance
-      summary: List purchase orders
+      summary: List Purchase Orders
       description: |
         Purchase orders, newest transaction date first.
       operationId: listPurchaseOrders
@@ -8736,7 +8736,7 @@ paths:
     post:
       tags:
         - Finance
-      summary: Create a purchase order
+      summary: Create a Purchase Order
       description: |
         Creates a purchase order with an automatic PO number, like the
         purchase order editor in Jubelio. Orders cannot be updated, closed or
@@ -8807,7 +8807,7 @@ paths:
     get:
       tags:
         - Finance
-      summary: Get a purchase order
+      summary: Get a Purchase Order
       description: A purchase order with its lines.
       operationId: getPurchaseOrder
       security:
@@ -8848,7 +8848,7 @@ paths:
     get:
       tags:
         - Finance
-      summary: List fixed assets
+      summary: List Fixed Assets
       description: |
         Fixed assets (Manajemen Aset), newest first. Assets cannot be created,
         updated or deleted through the API.
@@ -8902,7 +8902,7 @@ paths:
     get:
       tags:
         - Finance
-      summary: Get a fixed asset
+      summary: Get a Fixed Asset
       description: A fixed asset with its accounts and depreciation settings.
       operationId: getAsset
       security:
@@ -8943,7 +8943,7 @@ paths:
     get:
       tags:
         - Finance
-      summary: List asset depreciation
+      summary: List Asset Depreciation
       description: |
         One row per month, newest first, from the month depreciation starts up
         to this month or the end of the asset's life, like the Depreciation tab
@@ -8997,7 +8997,7 @@ paths:
     get:
       tags:
         - Finance
-      summary: List accounts
+      summary: List Accounts
       description: Chart of accounts. `q` searches account name and code.
       operationId: listAccounts
       security:
@@ -9039,7 +9039,7 @@ paths:
     get:
       tags:
         - Finance
-      summary: List account categories
+      summary: List Account Categories
       description: Account categories (asset, liability, income, expense, ...). `q` searches category name.
       operationId: listAccountCategories
       security:
@@ -9081,7 +9081,7 @@ paths:
     get:
       tags:
         - Finance
-      summary: Get an account
+      summary: Get an Account
       description: One account from the merchant's chart of accounts.
       operationId: getAccount
       security:
@@ -9122,7 +9122,7 @@ paths:
     get:
       tags:
         - Finance
-      summary: List taxes
+      summary: List Taxes
       description: Taxes the merchant set up (PPN, PPh, ...). `rate` is a percentage; income (withholding) taxes have a negative rate. `q` searches tax name.
       operationId: listTaxes
       security:
@@ -9164,7 +9164,7 @@ paths:
     get:
       tags:
         - Finance
-      summary: List journals
+      summary: List Journals
       description: |
         General ledger journals, newest transaction date first. Includes manual
         journals and the journals Jubelio posts automatically for invoices,
@@ -9223,7 +9223,7 @@ paths:
     post:
       tags:
         - Finance
-      summary: Create a manual journal
+      summary: Create a Manual Journal
       description: |
         Posts a manual journal. Every line carries either `debit` or `credit`
         (not both), and total debit must equal total credit. Journals cannot be
@@ -9279,7 +9279,7 @@ paths:
     get:
       tags:
         - Finance
-      summary: Get a journal
+      summary: Get a Journal
       description: A journal with its lines, manual or automatic.
       operationId: getJournal
       security:
@@ -9320,7 +9320,7 @@ paths:
     get:
       tags:
         - Reference
-      summary: List provinces
+      summary: List Provinces
       description: |
         Every Indonesian province. Indonesian administrative regions are read one level at a
         time: provinces, cities of a province, districts of a city,
@@ -9355,7 +9355,7 @@ paths:
     get:
       tags:
         - Reference
-      summary: List cities of a province
+      summary: List Cities of a Province
       description: |
         The cities of one province. Indonesian administrative regions are read one level at a
         time: provinces, cities of a province, districts of a city,
@@ -9399,7 +9399,7 @@ paths:
     get:
       tags:
         - Reference
-      summary: List districts of a city
+      summary: List Districts of a City
       description: |
         The districts (kecamatan) of one city. Indonesian administrative regions are read one level at a
         time: provinces, cities of a province, districts of a city,
@@ -9443,7 +9443,7 @@ paths:
     get:
       tags:
         - Reference
-      summary: List subdistricts of a district
+      summary: List Subdistricts of a District
       description: |
         The subdistricts (kelurahan) of one district. Indonesian administrative regions are read one level at a
         time: provinces, cities of a province, districts of a city,
@@ -9503,66 +9503,66 @@ components:
           tokenUrl: https://open-api-auth.qm-staging-k8s.jubelio.io/oauth/token
           refreshUrl: https://open-api-auth.qm-staging-k8s.jubelio.io/oauth/token
           scopes:
-            merchant.store.read: Read stores
-            catalog.category.read: Read categories and category mappings
-            catalog.category.write: Manage categories and category mappings
-            catalog.product.read: Read products
-            catalog.product.write: Manage products
-            catalog.product_image.write: Manage product images
-            catalog.product_sku.write: Update product SKUs
-            catalog.price.read: Read prices and price adjustments
-            catalog.price.write: Create price adjustments
-            catalog.promotion.read: Read online promotions and SKUs that can be promoted
-            catalog.promotion.write: Create online slash-price promotions
-            wms.location.read: Read locations, their bins, default bin and items on stock
-            wms.order_tracking.write: Add or change the tracking number of orders
-            wms.shipping_label.write: Print shipping labels
-            wms.picklist.read: Read picklists and orders to pick
-            wms.picklist.write: Create picklists, pick orders, scan serial or batch numbers and change the picker
-            wms.packlist.read: Read packlists and orders to pack
-            wms.packlist.write: Create packlists, update packed quantities and delete packlists
-            wms.shipment.read: Read shipping manifests and orders ready to ship
-            wms.shipment.write: Create shipping manifests, add or remove manifest orders, delete and print manifests
-            wms.purchase_order.read: Read purchase orders to receive
-            wms.purchase_order.write: Receive purchase orders (creates a bill)
-            wms.transfer_in.read: Read transfers in transit to receive
-            wms.transfer_in.write: Receive transfers (creates an incoming transfer)
-            wms.online_channel_return.read: Read order lines returned on a marketplace
-            wms.item_receive.read: Read received documents (bills, transfers and sales returns)
-            wms.item_receive.write: Receive sales returns and print item barcodes of received bills
-            wms.putaway.read: Read putaways
-            wms.putaway.write: Create putaways, place items of putaways and finish them
-            wms.purchase_return.read: Read warehouse purchase returns, suppliers and bills to return
-            wms.purchase_return.write: Create warehouse purchase returns
-            wms.transfer_out.read: Read transfers out
-            wms.transfer_out.write: Create transfers out and print their delivery notes
-            finance.account.read: Read accounts
-            finance.asset.read: Read fixed assets
-            finance.bill.read: Read bills
-            finance.bill.create: Create bills
-            finance.cashbank_transaction.read: Read cash and bank transactions
-            finance.cashbank_transaction.create: Create cash and bank transactions
-            finance.customer_contact.read: Read customer contacts
-            finance.customer_payment.read: Read customer payments
-            finance.customer_payment.create: Create customer payments
-            finance.invoice.read: Read invoices
-            finance.invoice.create: Create invoices
-            finance.invoice_cogs.read: Read invoice cost of goods sold
-            finance.journal.read: Read journals
-            finance.journal.create: Create manual journals
-            finance.purchase_order.read: Read purchase orders
-            finance.purchase_order.create: Create purchase orders
-            finance.purchase_return.read: Read purchase returns
-            finance.purchase_return.create: Create purchase returns
-            finance.sales_order.read: Read sales orders
-            finance.sales_order.create: Create sales orders
-            finance.sales_order_escrow.read: Read sales order marketplace escrow
-            finance.sales_return.read: Read sales returns
-            finance.sales_return.create: Create sales returns
-            finance.supplier_contact.read: Read supplier contacts
-            finance.supplier_payment.read: Read supplier payments
-            finance.supplier_payment.create: Create supplier payments
-            finance.tax.read: Read taxes
+            merchant.store.read: View Stores
+            catalog.category.read: View Categories
+            catalog.category.write: Manage Categories
+            catalog.product.read: View Products
+            catalog.product.write: Manage Products
+            catalog.product_image.write: Manage Product Images
+            catalog.product_sku.write: Update Product SKUs
+            catalog.price.read: View Prices
+            catalog.price.write: Create Price Adjustments
+            catalog.promotion.read: View Promotions
+            catalog.promotion.write: Create Promotions
+            wms.location.read: View Locations
+            wms.order_tracking.write: Update Tracking Numbers
+            wms.shipping_label.write: Print Shipping Labels
+            wms.picklist.read: View Picklists
+            wms.picklist.write: Manage Picklists
+            wms.packlist.read: View Packlists
+            wms.packlist.write: Manage Packlists
+            wms.shipment.read: View Shipping Manifests
+            wms.shipment.write: Manage Shipping Manifests
+            wms.purchase_order.read: View Purchase Orders to Receive
+            wms.purchase_order.write: Receive Purchase Orders
+            wms.transfer_in.read: View Incoming Transfers
+            wms.transfer_in.write: Receive Incoming Transfers
+            wms.online_channel_return.read: View Marketplace Returns
+            wms.item_receive.read: View Received Items
+            wms.item_receive.write: Manage Received Items
+            wms.putaway.read: View Putaways
+            wms.putaway.write: Manage Putaways
+            wms.purchase_return.read: View Warehouse Purchase Returns
+            wms.purchase_return.write: Create Warehouse Purchase Returns
+            wms.transfer_out.read: View Outgoing Transfers
+            wms.transfer_out.write: Create Outgoing Transfers
+            finance.account.read: View Accounts
+            finance.asset.read: View Fixed Assets
+            finance.bill.read: View Bills
+            finance.bill.create: Create Bills
+            finance.cashbank_transaction.read: View Cash & Bank Transactions
+            finance.cashbank_transaction.create: Create Cash & Bank Transactions
+            finance.customer_contact.read: View Customer Contacts
+            finance.customer_payment.read: View Customer Payments
+            finance.customer_payment.create: Create Customer Payments
+            finance.invoice.read: View Invoices
+            finance.invoice.create: Create Invoices
+            finance.invoice_cogs.read: View Invoice COGS
+            finance.journal.read: View Journals
+            finance.journal.create: Create Journals
+            finance.purchase_order.read: View Purchase Orders
+            finance.purchase_order.create: Create Purchase Orders
+            finance.purchase_return.read: View Purchase Returns
+            finance.purchase_return.create: Create Purchase Returns
+            finance.sales_order.read: View Sales Orders
+            finance.sales_order.create: Create Sales Orders
+            finance.sales_order_escrow.read: View Marketplace Escrow
+            finance.sales_return.read: View Sales Returns
+            finance.sales_return.create: Create Sales Returns
+            finance.supplier_contact.read: View Supplier Contacts
+            finance.supplier_payment.read: View Supplier Payments
+            finance.supplier_payment.create: Create Supplier Payments
+            finance.tax.read: View Taxes
   parameters:
     JubelioMerchantId:
       name: Jubelio-Merchant-Id

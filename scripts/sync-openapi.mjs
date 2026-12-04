@@ -225,7 +225,8 @@ async function writeTestingTool(doc, groups) {
       }
     }
   }
-  const tool = { baseUrl: doc.servers?.[0]?.url ?? '', operations };
+  const scopes = Object.entries(scopeNames).map(([code, name]) => ({ code, name }));
+  const tool = { baseUrl: doc.servers?.[0]?.url ?? '', scopes, operations };
   await writeFile(path.join(root, 'spec', 'testing-tool.json'), JSON.stringify(tool, null, 2) + '\n');
 }
 

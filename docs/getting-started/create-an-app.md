@@ -18,7 +18,7 @@ Click **Create app**. The wizard has five steps, and you can save a draft at any
 | Step | What you set |
 | --- | --- |
 | 1. Identity | Logo, name, category and description. The name must be unique. |
-| 2. Scopes & webhook | The scopes (permissions) your app needs, the webhook events it subscribes to, and the callback URL and secret. See [Webhooks](../webhooks/overview.md). |
+| 2. Scopes & webhook | The scopes (permissions) your app needs, the webhook events it subscribes to, and the callback URL and secret. See [Scopes](../scopes.mdx) and [Webhooks](../webhooks/overview.md). |
 | 3. App URLs | Launch URL (required), privacy policy and terms of service. |
 | 4. Assets & support | Visibility (public or private), screenshots, support contacts and a demo account for the reviewer. |
 | 5. Monetization | Free, or subscription plans you define. |
