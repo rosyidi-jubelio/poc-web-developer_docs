@@ -129,7 +129,7 @@ paths:
     post:
       tags:
         - Auth
-      summary: Issue an Access Token
+      summary: Issue Access Token
       description: |
         Called by the app's own backend when its install callback receives
         `code`, after the merchant approves the install. Jubelio calls the
@@ -643,7 +643,7 @@ paths:
     post:
       tags:
         - Category Mappings
-      summary: Map a Category
+      summary: Map Category
       description: |
         Creates or replaces the mapping of a category for one channel (idempotent):
         send `category_id`, `channel_id` and `channel_category_id` in the body.
@@ -2137,7 +2137,7 @@ paths:
     get:
       tags:
         - Promotions
-      summary: List SKUs That Can Be Promoted on a Store
+      summary: List SKUs That Can Be Promoted on Store
       description: |
         SKUs that can go into `items[]` of `POST /catalog/promotions/online/slash-price` for one
         store: sellable, not archived, linked to the store, listed on it (`sell_here`) and with a
@@ -2385,7 +2385,7 @@ paths:
     get:
       tags:
         - WMS Locations
-      summary: Get a Location
+      summary: Get Location
       description: |
         A location with its contact details and its bins (storage slots).
         By default the bins come as one flat list in `bins`, each with the
@@ -2444,7 +2444,7 @@ paths:
     get:
       tags:
         - WMS Locations
-      summary: Get the Default Bin of a Location
+      summary: Get Default Bin of Location
       description: |
         The default bin of a location: the bin stock goes to when no bin is
         chosen, the same bin flagged `is_default` in
@@ -2495,7 +2495,7 @@ paths:
     get:
       tags:
         - WMS Locations
-      summary: List Items of a Location
+      summary: List Items of Location
       description: |
         Items that have stock history at the location (bundles and archived
         items excluded), sorted by item code, with their quantity in the
@@ -2646,7 +2646,7 @@ paths:
     put:
       tags:
         - WMS Orders
-      summary: Add or Change the Tracking Number
+      summary: Add or Change Tracking Number
       description: |
         Sets the tracking number (airway bill) and courier (`shipper`) of a sales order,
         like adding or changing the tracking number in the warehouse screen.
@@ -2850,7 +2850,7 @@ paths:
     post:
       tags:
         - WMS Picking
-      summary: Create a Picklist
+      summary: Create Picklist
       description: |
         Creates a picklist straight from orders that are ready to pick (see
         `GET /wms/picklists/ready-to-pick`). The items, quantities and
@@ -3024,7 +3024,7 @@ paths:
     get:
       tags:
         - WMS Picking
-      summary: Get a Picklist
+      summary: Get Picklist
       description: |
         A picklist with one entry in `items` per order line to pick,
         including the bin, the picked quantity and the picked serial or
@@ -3075,7 +3075,7 @@ paths:
     get:
       tags:
         - WMS Picking
-      summary: Get an Order for Picking
+      summary: Get Order for Picking
       description: |
         The order behind a row of `GET /wms/picklists/ready-to-pick` or
         `GET /wms/picklists/finished`: the same fields as
@@ -3125,7 +3125,7 @@ paths:
     put:
       tags:
         - WMS Picking
-      summary: Pick an Order of a Picklist
+      summary: Pick Order of Picklist
       description: |
         Records the picked quantity (and optionally the bin) of the lines of
         one order on a picklist (cluster picking). Only the lines sent
@@ -3225,7 +3225,7 @@ paths:
     post:
       tags:
         - WMS Picking
-      summary: Scan a Serial or Batch Number
+      summary: Scan Serial or Batch Number
       description: |
         Picks one unit of a picklist line by its serial number or batch
         number, like scanning in the Jubelio cluster picking screen. Send
@@ -3315,7 +3315,7 @@ paths:
     put:
       tags:
         - WMS Picking
-      summary: Change the Picker of a Picklist
+      summary: Change Picker of Picklist
       description: |
         Assigns another employee to pick a picklist that is not completed.
         An employee assigned to specific locations must be assigned to the
@@ -3523,7 +3523,7 @@ paths:
     post:
       tags:
         - WMS Packing
-      summary: Start Packing an Order
+      summary: Start Packing Order
       description: |
         Starts packing one order that is done picking (see
         `GET /wms/packlists/ready-to-pack`), the same as starting to pack an
@@ -3660,7 +3660,7 @@ paths:
     get:
       tags:
         - WMS Packing
-      summary: Get a Packlist
+      summary: Get Packlist
       description: |
         A packlist with its lines (`items`): the ordered and packed quantity
         of every order line. A packlist belongs to one order.
@@ -3704,7 +3704,7 @@ paths:
     delete:
       tags:
         - WMS Packing
-      summary: Delete a Packlist
+      summary: Delete Packlist
       description: |
         Deletes the packlist of an order that is being packed (warehouse status
         `PACK`) or packed and not on a shipping manifest yet (`FINISH_PACK` or
@@ -3769,7 +3769,7 @@ paths:
     get:
       tags:
         - WMS Packing
-      summary: Get an Order for Packing
+      summary: Get Order for Packing
       description: |
         A sales order as the packing screen shows it: the same fields as
         `GET /finance/sales-orders/{id}`, plus the history of warehouse status
@@ -4001,7 +4001,7 @@ paths:
     get:
       tags:
         - WMS Shipments
-      summary: Get an Order for Shipping
+      summary: Get Order for Shipping
       description: |
         A sales order as the shipping manifest screen shows it: the same
         fields as `GET /finance/sales-orders/{id}`, plus the history of
@@ -4142,7 +4142,7 @@ paths:
     post:
       tags:
         - WMS Shipments
-      summary: Create a Shipping Manifest
+      summary: Create Shipping Manifest
       description: |
         Creates a shipping manifest with an automatic manifest number from
         orders in `GET /wms/shipments/ready-to-ship`, the same as "Create
@@ -4223,7 +4223,7 @@ paths:
     get:
       tags:
         - WMS Shipments
-      summary: Get a Shipping Manifest
+      summary: Get Shipping Manifest
       description: |
         A shipping manifest with its orders (`items`). Canceled orders are
         not listed. The same row can appear more than once in `items`.
@@ -4270,7 +4270,7 @@ paths:
     delete:
       tags:
         - WMS Shipments
-      summary: Delete a Shipping Manifest
+      summary: Delete Shipping Manifest
       description: |
         Deletes an open shipping manifest, the same as deleting it on the
         shipping manifest screen in Jubelio. Its active orders are logged
@@ -4329,7 +4329,7 @@ paths:
     post:
       tags:
         - WMS Shipments
-      summary: Add Orders to a Shipping Manifest
+      summary: Add Orders to Shipping Manifest
       description: |
         Adds orders from `GET /wms/shipments/ready-to-ship` to an open
         manifest, the same as "Add to manifest" on the shipping manifest screen
@@ -4407,7 +4407,7 @@ paths:
     delete:
       tags:
         - WMS Shipments
-      summary: Remove an Order from a Shipping Manifest
+      summary: Remove Order from Shipping Manifest
       description: |
         Takes one order off an open manifest, the same as removing it on the
         manifest detail page in Jubelio. The order is logged `CANCEL_SHIP` and
@@ -4474,7 +4474,7 @@ paths:
     get:
       tags:
         - WMS Shipments
-      summary: Print a Shipping Manifest
+      summary: Print Shipping Manifest
       description: |
         The shipping manifest as a PDF (proof of handover to the courier), the
         same document as printing the manifest in Jubelio. The file is
@@ -4610,7 +4610,7 @@ paths:
     get:
       tags:
         - WMS Inbound
-      summary: Get a Purchase Order to Receive
+      summary: Get Purchase Order to Receive
       description: |
         A purchase order with its lines: the same response as
         `GET /finance/purchase-orders/{id}`, under the receiving scope. Use
@@ -4660,7 +4660,7 @@ paths:
     post:
       tags:
         - WMS Inbound
-      summary: Receive Goods from a Purchase Order
+      summary: Receive Goods from Purchase Order
       description: |
         Receives goods of a purchase order into its location. Receiving creates
         a bill from the order with an automatic bill number, like "Receive" on
@@ -4846,7 +4846,7 @@ paths:
     get:
       tags:
         - WMS Inbound
-      summary: Get a Transfer in Transit to Receive
+      summary: Get Transfer in Transit to Receive
       description: |
         A transfer out in transit with its lines (`items`). It can still be
         read once fully received. Send `item_transfer_detail_id` of a line as
@@ -4906,7 +4906,7 @@ paths:
     post:
       tags:
         - WMS Inbound
-      summary: Receive a Transfer in Transit
+      summary: Receive Transfer in Transit
       description: |
         Receives goods of a transfer in transit at its destination location.
         Receiving creates an incoming transfer with an automatic number, like
@@ -4998,7 +4998,7 @@ paths:
     get:
       tags:
         - WMS Inbound
-      summary: List Order Lines Returned on a Marketplace
+      summary: List Order Lines Returned on Marketplace
       description: |
         Sales order lines that the buyer returned on a marketplace, one row per
         order line, newest transaction date first. The `status` query
@@ -5204,7 +5204,7 @@ paths:
     get:
       tags:
         - WMS Inbound
-      summary: Get a Received Bill
+      summary: Get Received Bill
       description: |
         A bill with its lines, serial and batch numbers, and additional costs:
         the same response as `GET /finance/bills/{id}`, under the receiving
@@ -5251,7 +5251,7 @@ paths:
     get:
       tags:
         - WMS Inbound
-      summary: Print the Item Barcodes of a Received Bill
+      summary: Print Item Barcodes of Received Bill
       description: |
         Prints the item barcode labels of a received bill as a PDF, one label
         per received unit, like printing barcodes after receiving goods in
@@ -5301,7 +5301,7 @@ paths:
     get:
       tags:
         - WMS Inbound
-      summary: Get a Received Transfer
+      summary: Get Received Transfer
       description: |
         An incoming transfer (goods received from a transfer in transit) with
         its lines (`items`) and the bins they were put away to. This is the
@@ -5352,7 +5352,7 @@ paths:
     get:
       tags:
         - WMS Inbound
-      summary: Find the Invoices of an Order to Return
+      summary: Find Invoices of Order to Return
       description: |
         Looks up a sales order by its number and returns its invoices, each
         with its lines (`items`) and the qty already returned per line
@@ -5410,7 +5410,7 @@ paths:
     post:
       tags:
         - WMS Inbound
-      summary: Receive a Sales Return
+      summary: Receive Sales Return
       description: |
         Receives returned goods by creating a sales return with an automatic
         return number, for an invoice or without one. The rules and response
@@ -5502,7 +5502,7 @@ paths:
     get:
       tags:
         - WMS Inbound
-      summary: Get a Received Sales Return
+      summary: Get Received Sales Return
       description: |
         A sales return with its lines, fees and additional costs: the same
         response as `GET /finance/sales-returns/{id}`, under the receiving
@@ -5629,7 +5629,7 @@ paths:
     post:
       tags:
         - WMS Putaway
-      summary: Create a Putaway
+      summary: Create Putaway
       description: |
         Creates a putaway with an automatic putaway number for received
         documents of one location that are not in a putaway yet. Use
@@ -5742,7 +5742,7 @@ paths:
     get:
       tags:
         - WMS Putaway
-      summary: Get a Putaway
+      summary: Get Putaway
       description: |
         A putaway with the received documents it covers, the items still
         waiting for a bin (`to_place`) and what is already in a bin
@@ -5789,7 +5789,7 @@ paths:
     post:
       tags:
         - WMS Putaway
-      summary: Put an Item in a Bin
+      summary: Put Item in Bin
       description: |
         Puts a quantity of one item of the putaway into a bin of the
         putaway location, the same as placing an item in the warehouse menu
@@ -5880,7 +5880,7 @@ paths:
     post:
       tags:
         - WMS Putaway
-      summary: Finish a Putaway
+      summary: Finish Putaway
       description: |
         Places everything still in `to_place` automatically, the same as
         finishing a putaway in the warehouse menu of Jubelio. Items already
@@ -6027,7 +6027,7 @@ paths:
     post:
       tags:
         - WMS Outbound
-      summary: Create a Purchase Return (Warehouse)
+      summary: Create Purchase Return (Warehouse)
       description: |
         Creates a purchase return from the warehouse, the same as
         `POST /finance/purchase-returns`: same body, same rules, same
@@ -6177,7 +6177,7 @@ paths:
     get:
       tags:
         - WMS Outbound
-      summary: List Bills of a Supplier to Return From
+      summary: List Bills of Supplier to Return From
       description: |
         Step 2 of creating a purchase return from the warehouse: the bills
         of the supplier (opening balances excluded), sorted by bill number,
@@ -6297,7 +6297,7 @@ paths:
     get:
       tags:
         - WMS Outbound
-      summary: Get a Purchase Return (Warehouse)
+      summary: Get Purchase Return (Warehouse)
       description: |
         A purchase return with its lines and additional costs, the same as
         `GET /finance/purchase-returns/{id}`.
@@ -6563,7 +6563,7 @@ paths:
     post:
       tags:
         - WMS Outbound
-      summary: Create a Transfer Out
+      summary: Create Transfer Out
       description: |
         Creates a transfer out with an automatic transfer number, the same
         as saving a transfer out in the warehouse menu of Jubelio. The new
@@ -6640,7 +6640,7 @@ paths:
     get:
       tags:
         - WMS Outbound
-      summary: Get a Transfer Out
+      summary: Get Transfer Out
       description: |
         A transfer out with its lines (`items`). Internal transfers are not
         found. Whether the goods were received at the destination is shown
@@ -6688,7 +6688,7 @@ paths:
     post:
       tags:
         - WMS Outbound
-      summary: Print the Delivery Note of a Transfer Out
+      summary: Print Delivery Note of Transfer Out
       description: |
         Returns the delivery note of the transfer out as a file and marks
         the transfer printed. No request body.
@@ -6832,7 +6832,7 @@ paths:
     post:
       tags:
         - Finance
-      summary: Create an Invoice
+      summary: Create Invoice
       description: |
         Creates a sales invoice with an automatic invoice number. Send
         quantities, prices and discounts only: line amounts, tax, totals and
@@ -6916,7 +6916,7 @@ paths:
     get:
       tags:
         - Finance
-      summary: Get an Invoice
+      summary: Get Invoice
       description: |
         An invoice with its lines, fees and additional costs. Cost of goods
         sold is not included; see `GET /finance/invoices/{id}/cogs`.
@@ -7078,7 +7078,7 @@ paths:
     post:
       tags:
         - Finance
-      summary: Create a Sales Return
+      summary: Create Sales Return
       description: |
         Creates a sales return with an automatic return number, either for an
         invoice or without one. Line amounts, tax and totals are calculated by
@@ -7169,7 +7169,7 @@ paths:
     get:
       tags:
         - Finance
-      summary: Get a Sales Return
+      summary: Get Sales Return
       description: A sales return with its lines, fees and additional costs.
       operationId: getSalesReturn
       security:
@@ -7278,7 +7278,7 @@ paths:
     post:
       tags:
         - Finance
-      summary: Create a Bill
+      summary: Create Bill
       description: |
         Creates a purchase bill from a supplier with an automatic bill number.
         Send quantities, prices and discounts only: line amounts, tax and
@@ -7366,7 +7366,7 @@ paths:
     get:
       tags:
         - Finance
-      summary: Get a Bill
+      summary: Get Bill
       description: A bill with its lines, serial and batch numbers, and additional costs.
       operationId: getBill
       security:
@@ -7474,7 +7474,7 @@ paths:
     post:
       tags:
         - Finance
-      summary: Create a Purchase Return
+      summary: Create Purchase Return
       description: |
         Creates a purchase return with an automatic return number, either for
         a bill or without one. Line amounts, tax and totals are calculated by
@@ -7560,7 +7560,7 @@ paths:
     get:
       tags:
         - Finance
-      summary: Get a Purchase Return
+      summary: Get Purchase Return
       description: A purchase return with its lines and additional costs.
       operationId: getPurchaseReturn
       security:
@@ -7665,7 +7665,7 @@ paths:
     post:
       tags:
         - Finance
-      summary: Create a Customer Payment
+      summary: Create Customer Payment
       description: |
         Records a payment received from a customer for one or more of their
         invoices, with an automatic payment number. Payments cannot be
@@ -7764,7 +7764,7 @@ paths:
     get:
       tags:
         - Finance
-      summary: Get a Customer Payment
+      summary: Get Customer Payment
       description: A customer payment with its invoices and adjustments.
       operationId: getCustomerPayment
       security:
@@ -7868,7 +7868,7 @@ paths:
     post:
       tags:
         - Finance
-      summary: Create a Supplier Payment
+      summary: Create Supplier Payment
       description: |
         Records a payment made to a supplier for one or more of their bills,
         with an automatic payment number. Payments cannot be updated or
@@ -7966,7 +7966,7 @@ paths:
     get:
       tags:
         - Finance
-      summary: Get a Supplier Payment
+      summary: Get Supplier Payment
       description: A supplier payment with its bills and adjustments.
       operationId: getSupplierPayment
       security:
@@ -8076,7 +8076,7 @@ paths:
     post:
       tags:
         - Finance
-      summary: Create a Cash & Bank Transaction
+      summary: Create Cash & Bank Transaction
       description: |
         Records money received into (`receive`) or paid from (`payment`) a
         Cash & Bank account, with an automatic number (receives and payments
@@ -8157,7 +8157,7 @@ paths:
     get:
       tags:
         - Finance
-      summary: Get a Cash & Bank Transaction
+      summary: Get Cash & Bank Transaction
       description: A cash & bank transaction with its lines.
       operationId: getCashBankTransaction
       security:
@@ -8249,7 +8249,7 @@ paths:
     get:
       tags:
         - Finance
-      summary: Get a Supplier Contact
+      summary: Get Supplier Contact
       description: A supplier with its addresses and payable account.
       operationId: getSupplierContact
       security:
@@ -8347,7 +8347,7 @@ paths:
     get:
       tags:
         - Finance
-      summary: Get a Customer Contact
+      summary: Get Customer Contact
       description: A customer with its addresses, NPWP address and open balances.
       operationId: getCustomerContact
       security:
@@ -8464,7 +8464,7 @@ paths:
     post:
       tags:
         - Finance
-      summary: Create a Sales Order
+      summary: Create Sales Order
       description: |
         Creates a manual sales order with an automatic order number, like the
         order editor in Jubelio. Orders cannot be updated, cancelled or deleted
@@ -8568,7 +8568,7 @@ paths:
     get:
       tags:
         - Finance
-      summary: Get a Sales Order
+      summary: Get Sales Order
       description: A sales order with its lines, shipping and amounts. Phone numbers are masked.
       operationId: getSalesOrder
       security:
@@ -8736,7 +8736,7 @@ paths:
     post:
       tags:
         - Finance
-      summary: Create a Purchase Order
+      summary: Create Purchase Order
       description: |
         Creates a purchase order with an automatic PO number, like the
         purchase order editor in Jubelio. Orders cannot be updated, closed or
@@ -8807,7 +8807,7 @@ paths:
     get:
       tags:
         - Finance
-      summary: Get a Purchase Order
+      summary: Get Purchase Order
       description: A purchase order with its lines.
       operationId: getPurchaseOrder
       security:
@@ -8902,7 +8902,7 @@ paths:
     get:
       tags:
         - Finance
-      summary: Get a Fixed Asset
+      summary: Get Fixed Asset
       description: A fixed asset with its accounts and depreciation settings.
       operationId: getAsset
       security:
@@ -9081,7 +9081,7 @@ paths:
     get:
       tags:
         - Finance
-      summary: Get an Account
+      summary: Get Account
       description: One account from the merchant's chart of accounts.
       operationId: getAccount
       security:
@@ -9223,7 +9223,7 @@ paths:
     post:
       tags:
         - Finance
-      summary: Create a Manual Journal
+      summary: Create Manual Journal
       description: |
         Posts a manual journal. Every line carries either `debit` or `credit`
         (not both), and total debit must equal total credit. Journals cannot be
@@ -9279,7 +9279,7 @@ paths:
     get:
       tags:
         - Finance
-      summary: Get a Journal
+      summary: Get Journal
       description: A journal with its lines, manual or automatic.
       operationId: getJournal
       security:
@@ -9355,7 +9355,7 @@ paths:
     get:
       tags:
         - Reference
-      summary: List Cities of a Province
+      summary: List Cities of Province
       description: |
         The cities of one province. Indonesian administrative regions are read one level at a
         time: provinces, cities of a province, districts of a city,
@@ -9399,7 +9399,7 @@ paths:
     get:
       tags:
         - Reference
-      summary: List Districts of a City
+      summary: List Districts of City
       description: |
         The districts (kecamatan) of one city. Indonesian administrative regions are read one level at a
         time: provinces, cities of a province, districts of a city,
@@ -9443,7 +9443,7 @@ paths:
     get:
       tags:
         - Reference
-      summary: List Subdistricts of a District
+      summary: List Subdistricts of District
       description: |
         The subdistricts (kelurahan) of one district. Indonesian administrative regions are read one level at a
         time: provinces, cities of a province, districts of a city,
