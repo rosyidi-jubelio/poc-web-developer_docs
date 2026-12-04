@@ -10,12 +10,12 @@ The Open API is organized by module. Each module groups related endpoints.
 
 | Module | What it covers |
 | ------ | -------------- |
-| Authentication | Getting and refreshing tokens |
-| Merchant | The installing merchant's profile and its subscription to your app |
-| Catalogue | Products, prices, categories and category mappings |
-| WMS | Warehouse locations |
-| Finance | Sales and purchase documents, payments, contacts, assets, accounts, taxes and journals |
-| Reference | Shared reference data |
+| Authentication | Issuing access tokens and refreshing them |
+| Merchant | The merchant's profile, its subscription to your app, and its stores |
+| Catalogue | Products and SKUs, categories, marketplace category mappings, prices and price adjustments, and online promotions |
+| WMS | Warehouse locations and bins, picking, packing, shipping manifests and labels, receiving goods, putaway, purchase returns and transfers out |
+| Finance | Sales orders, invoices and sales returns; purchase orders, bills and purchase returns; customer and supplier payments, cash and bank transactions, contacts, fixed assets, accounts, taxes and journals |
+| Reference | Indonesian regions: provinces, cities, districts and subdistricts |
 
 ## Requests
 
