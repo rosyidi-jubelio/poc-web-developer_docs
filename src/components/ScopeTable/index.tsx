@@ -45,6 +45,11 @@ export default function ScopeTable(): ReactNode {
           </Heading>
           <div className="jbl-scopes-scroll">
             <table className="jbl-scopes-table">
+              <colgroup>
+                <col className="jbl-scopes-col-scope" />
+                <col className="jbl-scopes-col-allows" />
+                <col />
+              </colgroup>
               <thead>
                 <tr>
                   <th>Scope</th>
@@ -56,7 +61,14 @@ export default function ScopeTable(): ReactNode {
                 {group.rows.map(({scope, ops}) => (
                   <tr key={scope.code} id={scope.code}>
                     <td>
-                      <code>{scope.code}</code>
+                      <code>
+                        {scope.code.split(/(?<=[._])/).map((part, i) => (
+                          <React.Fragment key={i}>
+                            {i > 0 && <wbr />}
+                            {part}
+                          </React.Fragment>
+                        ))}
+                      </code>
                     </td>
                     <td>{scope.name}</td>
                     <td>
