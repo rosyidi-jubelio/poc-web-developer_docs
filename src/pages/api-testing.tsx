@@ -40,9 +40,9 @@ function formFields(json: string): Record<string, string> | null {
 type Result = {status: number; statusText: string; ms: number; headers: [string, string][]; body: string};
 
 const operations = tool.operations as Operation[];
-const MERCHANT_HEADER = 'jubelio-merchant-id';
+const MERCHANT_HEADER = 'Jubelio-Merchant-Id';
 const TOKEN_HINT =
-  'Your access token from `POST /oauth/token`. Sent as the `Authorization: Bearer` header. It stays in this browser tab and is cleared when you leave the page.';
+  'Your access token from `POST /oauth/token`, without the `Bearer` prefix. It stays in this browser tab and is cleared when you leave the page.';
 
 function initialOperation(): Operation {
   if (typeof window !== 'undefined') {
@@ -106,8 +106,8 @@ export default function ApiTesting(): ReactNode {
 
   useEffect(() => select(initialOperation()), []);
 
-  const merchantParam = op.parameters.find((p) => p.name.toLowerCase() === MERCHANT_HEADER);
-  const params = op.parameters.filter((p) => p.name.toLowerCase() !== MERCHANT_HEADER);
+  const merchantParam = op.parameters.find((p) => p.name.toLowerCase() === MERCHANT_HEADER.toLowerCase());
+  const params = op.parameters.filter((p) => p.name.toLowerCase() !== MERCHANT_HEADER.toLowerCase());
   const hasBody = op.body !== null && op.method !== 'GET';
 
   const request = useMemo(() => {
@@ -130,7 +130,7 @@ export default function ApiTesting(): ReactNode {
   }, [op, params, values, token, merchantId, merchantParam, hasBody, baseUrl, body]);
 
   const missing = [
-    ...(op.auth && !token ? ['access_token'] : []),
+    ...(op.auth && !token ? ['Authorization'] : []),
     ...(merchantParam && !merchantId ? [MERCHANT_HEADER] : []),
     ...params.filter((p) => p.required && !values[p.name]).map((p) => p.name),
   ];
@@ -225,35 +225,32 @@ export default function ApiTesting(): ReactNode {
             <div className={styles.leftScroll}>
               {(op.auth || merchantParam) && (
                 <>
-                  <h2 className={styles.section}>Common parameters</h2>
-                  <div className={styles.box}>
-                    {op.auth && (
-                      <Field name="access_token" type="string" required hint={TOKEN_HINT}>
+                  <h2 className={styles.section}>Authentication</h2>
+                  {op.auth && (
+                    <Field name="Authorization" required hint={TOKEN_HINT}>
+                      <div className={styles.prefixed}>
+                        <span className={styles.prefix}>Bearer</span>
                         <input
                           className={styles.input}
                           type="password"
                           autoComplete="new-password"
                           placeholder="jblat_..."
                           value={token}
-                          onChange={(e) => setToken(e.target.value.trim())}
+                          onChange={(e) => setToken(e.target.value.trim().replace(/^Bearer\s+/i, ''))}
                         />
-                      </Field>
-                    )}
-                    {merchantParam && (
-                      <Field
-                        name={MERCHANT_HEADER}
-                        type={merchantParam.type}
-                        required
-                        hint={merchantParam.description}>
-                        <input
-                          className={styles.input}
-                          placeholder={String(merchantParam.example || '7K2QX9M4BDH3')}
-                          value={merchantId}
-                          onChange={(e) => setMerchantId(e.target.value.trim())}
-                        />
-                      </Field>
-                    )}
-                  </div>
+                      </div>
+                    </Field>
+                  )}
+                  {merchantParam && (
+                    <Field name={MERCHANT_HEADER} required hint={merchantParam.description}>
+                      <input
+                        className={styles.input}
+                        placeholder={String(merchantParam.example || '7K2QX9M4BDH3')}
+                        value={merchantId}
+                        onChange={(e) => setMerchantId(e.target.value.trim())}
+                      />
+                    </Field>
+                  )}
                 </>
               )}
 
@@ -471,7 +468,7 @@ function Field({
   children,
 }: {
   name: string;
-  type: string;
+  type?: string;
   required?: boolean;
   hint?: string;
   children: ReactNode;
@@ -480,7 +477,7 @@ function Field({
     <div className={styles.field}>
       <div className={styles.label}>
         <span>
-          {name} <span className={styles.type}>({type})</span>
+          {name} {type && <span className={styles.type}>({type})</span>}
         </span>
         {!required && <span className={styles.optional}>(Optional)</span>}
         {hint && <Tooltip text={hint} />}

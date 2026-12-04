@@ -128,11 +128,25 @@
   color: #6b7785;
 }
 
-.box {
-  background: #f8f9fb;
-  border: 1px solid var(--jbl-border);
-  border-radius: 0.5rem;
-  padding: 1rem 1rem 0.1rem;
+.prefixed {
+  display: flex;
+}
+
+.prefix {
+  display: flex;
+  align-items: center;
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.82rem;
+  color: #6b7785;
+  background: #f3f5f7;
+  border: 1px solid var(--jbl-separator);
+  border-right: none;
+  border-radius: 0.375rem 0 0 0.375rem;
+  padding: 0 0.75rem;
+}
+
+.prefixed .input {
+  border-radius: 0 0.375rem 0.375rem 0;
 }
 
 .field {
