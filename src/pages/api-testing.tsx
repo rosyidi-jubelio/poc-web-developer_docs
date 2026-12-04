@@ -76,11 +76,11 @@ export default function ApiTesting(): ReactNode {
   const [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [bodyError, setBodyError] = useState<string | null>(null);
-  const [responseMode, setResponseMode] = useState<JsonMode>('pretty');
+  const [responseMode, setResponseMode] = useState<'pretty' | 'raw'>('pretty');
 
-  const formatBody = (mode: JsonMode) => {
+  const formatBody = () => {
     if (!body.trim()) return;
-    const formatted = formatJson(body, mode);
+    const formatted = formatJson(body, 'pretty');
     if (formatted === null) {
       setBodyError('The request body is not valid JSON.');
       return;
@@ -146,7 +146,7 @@ export default function ApiTesting(): ReactNode {
     ...(request.body && !op.form ? [`  -d '${formatJson(request.body, 'minified') ?? request.body}'`] : []),
   ].join(' \\\n');
 
-  const responseText = result ? formatJson(result.body, responseMode) : null;
+  const responseJson = result ? formatJson(result.body, 'pretty') : null;
 
   const send = async () => {
     setSending(true);
@@ -280,14 +280,18 @@ export default function ApiTesting(): ReactNode {
                 <>
                   <div className={styles.sectionBar}>
                     <h2 className={styles.section}>Request body</h2>
-                    <div className={styles.toggle}>
-                      <button type="button" onClick={() => formatBody('pretty')}>
-                        Prettify
-                      </button>
-                      <button type="button" onClick={() => formatBody('minified')}>
-                        Minify
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      className={styles.copy}
+                      title="Format JSON"
+                      disabled={!body.trim()}
+                      onClick={formatBody}>
+                      <svg viewBox="0 0 24 24" aria-hidden>
+                        <path d="M8 4H7a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h1" />
+                        <path d="M16 4h1a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-1" />
+                      </svg>
+                      Format
+                    </button>
                   </div>
                   <JsonEditor
                     value={body}
@@ -339,20 +343,21 @@ export default function ApiTesting(): ReactNode {
                 </div>
               </div>
               <div className={styles.actions}>
-                {responseText !== null && (
-                  <div className={styles.toggle}>
-                    {(['pretty', 'minified'] as JsonMode[]).map((mode) => (
+                {responseJson !== null && (
+                  <div className={styles.toggle} role="group" aria-label="Response view">
+                    {(['pretty', 'raw'] as const).map((mode) => (
                       <button
                         key={mode}
                         type="button"
+                        aria-pressed={responseMode === mode}
                         className={clsx(responseMode === mode && styles.active)}
                         onClick={() => setResponseMode(mode)}>
-                        {mode === 'pretty' ? 'Pretty' : 'Minified'}
+                        {mode === 'pretty' ? 'Pretty' : 'Raw'}
                       </button>
                     ))}
                   </div>
                 )}
-                <CopyButton text={result ? responseText ?? result.body : ''} />
+                <CopyButton text={result ? (responseMode === 'pretty' && responseJson) || result.body : ''} />
               </div>
             </div>
 
@@ -361,7 +366,7 @@ export default function ApiTesting(): ReactNode {
               {!result && !error && (
                 <div className={styles.placeholder}>Send a request to see the response here.</div>
               )}
-              {result && <ResponseBody text={result.body} formatted={responseText} pretty={responseMode === 'pretty'} />}
+              {result && <ResponseBody text={result.body} formatted={responseMode === 'pretty' ? responseJson : null} />}
               {result && result.headers.length > 0 && (
                 <details className={styles.headers}>
                   <summary>Response headers</summary>
@@ -376,12 +381,12 @@ export default function ApiTesting(): ReactNode {
   );
 }
 
-function ResponseBody({text, formatted, pretty}: {text: string; formatted: string | null; pretty: boolean}): ReactNode {
+function ResponseBody({text, formatted}: {text: string; formatted: string | null}): ReactNode {
   if (!text) return <pre className={styles.code}>(empty body)</pre>;
   if (formatted === null) return <pre className={styles.code}>{text}</pre>;
   return (
     <div className={styles.json}>
-      <CodeBlock language="json" showLineNumbers={pretty}>
+      <CodeBlock language="json" showLineNumbers>
         {formatted}
       </CodeBlock>
     </div>

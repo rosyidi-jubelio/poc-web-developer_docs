@@ -301,12 +301,12 @@
 
 .toggle button {
   font: inherit;
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   font-weight: 600;
-  color: #4d6474;
+  color: #6b7785;
   background: #ffffff;
   border: none;
-  padding: 0.3rem 0.75rem;
+  padding: 0.3rem 0.6rem;
   cursor: pointer;
 }
 
@@ -315,12 +315,13 @@
 }
 
 .toggle button:hover {
+  color: #4d6474;
   background: var(--jbl-surface);
 }
 
 .toggle button.active {
-  background: var(--jbl-primary);
-  color: #ffffff;
+  color: var(--jbl-primary);
+  background: #eef1fe;
 }
 
 .blockHead {
