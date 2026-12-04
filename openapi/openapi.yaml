@@ -182,7 +182,7 @@ paths:
           $ref: "#/components/responses/Unauthorized"
   /merchant:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - Merchant Info
@@ -239,7 +239,7 @@ paths:
                 request_id: 3fa4c1e0-1234-4a5b-8c6d-c1d2e3f4a5b6
   /stores:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - Merchant Info
@@ -296,7 +296,7 @@ paths:
           $ref: "#/components/responses/Forbidden"
   /catalog/categories:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - Categories
@@ -404,7 +404,7 @@ paths:
           $ref: "#/components/responses/InternalError"
   /catalog/categories/{category_id}:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
       - $ref: "#/components/parameters/CategoryId"
     get:
       tags:
@@ -508,7 +508,7 @@ paths:
           $ref: "#/components/responses/InternalError"
   /catalog/categories/{category_id}/children:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
       - name: category_id
         in: path
         required: true
@@ -556,7 +556,7 @@ paths:
           $ref: "#/components/responses/InternalError"
   /catalog/categories/{category_id}/ancestors:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
       - $ref: "#/components/parameters/CategoryId"
     get:
       tags:
@@ -598,7 +598,7 @@ paths:
           $ref: "#/components/responses/InternalError"
   /catalog/categories/mappings:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - Category Mappings
@@ -714,7 +714,7 @@ paths:
           $ref: "#/components/responses/InternalError"
   /catalog/categories/{category_id}/mappings/{channel_id}/attributes:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
       - $ref: "#/components/parameters/CategoryId"
       - $ref: "#/components/parameters/ChannelId"
     get:
@@ -759,7 +759,7 @@ paths:
           $ref: "#/components/responses/InternalError"
   /catalog/categories/{category_id}/mappings/{channel_id}/attribute-options:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
       - $ref: "#/components/parameters/CategoryId"
       - $ref: "#/components/parameters/ChannelId"
     get:
@@ -800,7 +800,7 @@ paths:
           $ref: "#/components/responses/InternalError"
   /catalog/categories/{category_id}/mappings/{channel_id}/variations:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
       - $ref: "#/components/parameters/CategoryId"
       - $ref: "#/components/parameters/ChannelId"
     get:
@@ -845,7 +845,7 @@ paths:
           $ref: "#/components/responses/InternalError"
   /catalog/categories/{category_id}/mappings/{channel_id}/variation-options:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
       - $ref: "#/components/parameters/CategoryId"
       - $ref: "#/components/parameters/ChannelId"
     get:
@@ -886,7 +886,7 @@ paths:
           $ref: "#/components/responses/InternalError"
   /catalog/categories/channel-categories/{channel_id}/{channel_category_id}:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
       - $ref: "#/components/parameters/ChannelId"
       - name: channel_category_id
         in: path
@@ -942,7 +942,7 @@ paths:
           $ref: "#/components/responses/InternalError"
   /catalog/products:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - Products
@@ -1127,7 +1127,7 @@ paths:
           $ref: "#/components/responses/InternalError"
   /catalog/products/{item_group_id}:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
       - $ref: "#/components/parameters/ItemGroupId"
     get:
       tags:
@@ -1215,7 +1215,7 @@ paths:
           $ref: "#/components/responses/InternalError"
   /catalog/products/{item_group_id}/images:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
       - $ref: "#/components/parameters/ItemGroupId"
     put:
       tags:
@@ -1266,7 +1266,7 @@ paths:
           $ref: "#/components/responses/InternalError"
   /catalog/products/{item_group_id}/skus:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
       - $ref: "#/components/parameters/ItemGroupId"
     put:
       tags:
@@ -1340,7 +1340,7 @@ paths:
           $ref: "#/components/responses/InternalError"
   /catalog/images:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     post:
       tags:
         - Products
@@ -1404,7 +1404,7 @@ paths:
           $ref: "#/components/responses/InternalError"
   /catalog/items:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - Products
@@ -1515,7 +1515,7 @@ paths:
           $ref: "#/components/responses/InternalError"
   /catalog/prices/online:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - Prices
@@ -1583,7 +1583,7 @@ paths:
           $ref: "#/components/responses/InternalError"
   /catalog/prices/offline:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - Prices
@@ -1640,7 +1640,7 @@ paths:
           $ref: "#/components/responses/InternalError"
   /catalog/prices/on-promotion:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - Prices
@@ -1709,7 +1709,7 @@ paths:
           $ref: "#/components/responses/InternalError"
   /catalog/prices/sync-failures:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - Prices
@@ -1778,7 +1778,7 @@ paths:
           $ref: "#/components/responses/InternalError"
   /catalog/prices/adjustments:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - Prices
@@ -1828,7 +1828,7 @@ paths:
           $ref: "#/components/responses/InternalError"
   /catalog/prices/adjustments/online:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     post:
       tags:
         - Prices
@@ -1901,7 +1901,7 @@ paths:
           $ref: "#/components/responses/InternalError"
   /catalog/prices/adjustments/offline:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     post:
       tags:
         - Prices
@@ -1969,7 +1969,7 @@ paths:
           $ref: "#/components/responses/InternalError"
   /catalog/prices/adjustments/{adjustment_id}:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
       - $ref: "#/components/parameters/AdjustmentId"
     get:
       tags:
@@ -2006,7 +2006,7 @@ paths:
           $ref: "#/components/responses/InternalError"
   /catalog/prices/adjustments/{adjustment_id}/items:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
       - $ref: "#/components/parameters/AdjustmentId"
     get:
       tags:
@@ -2052,7 +2052,7 @@ paths:
           $ref: "#/components/responses/InternalError"
   /catalog/promotions/online:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - Promotions
@@ -2133,7 +2133,7 @@ paths:
           $ref: "#/components/responses/InternalError"
   /catalog/promotions/online/items:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - Promotions
@@ -2209,7 +2209,7 @@ paths:
           $ref: "#/components/responses/InternalError"
   /catalog/promotions/online/slash-price:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     post:
       tags:
         - Promotions
@@ -2332,7 +2332,7 @@ paths:
           $ref: "#/components/responses/InternalError"
   /locations:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - WMS Locations
@@ -2381,7 +2381,7 @@ paths:
           $ref: "#/components/responses/Forbidden"
   /wms/locations/{id}:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - WMS Locations
@@ -2440,7 +2440,7 @@ paths:
           $ref: "#/components/responses/NotFound"
   /wms/locations/{id}/default-bin:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - WMS Locations
@@ -2491,7 +2491,7 @@ paths:
           $ref: "#/components/responses/NotFound"
   /wms/locations/{id}/items-on-stock:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - WMS Locations
@@ -2553,7 +2553,7 @@ paths:
           $ref: "#/components/responses/NotFound"
   /wms/orders/shipping-labels:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     post:
       tags:
         - WMS Orders
@@ -2642,7 +2642,7 @@ paths:
                 request_id: 3fa4c1e0-1234-4a5b-8c6d-c1d2e3f4a5b6
   /wms/orders/{id}/tracking:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     put:
       tags:
         - WMS Orders
@@ -2722,7 +2722,7 @@ paths:
                 request_id: 3fa4c1e0-1234-4a5b-8c6d-c1d2e3f4a5b6
   /wms/picklists/ready-to-pick:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - WMS Picking
@@ -2786,7 +2786,7 @@ paths:
           $ref: "#/components/responses/Forbidden"
   /wms/picklists:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - WMS Picking
@@ -2956,7 +2956,7 @@ paths:
                 $ref: "#/components/schemas/ErrorEnvelope"
   /wms/picklists/finished:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - WMS Picking
@@ -3020,7 +3020,7 @@ paths:
           $ref: "#/components/responses/Forbidden"
   /wms/picklists/{id}:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - WMS Picking
@@ -3071,7 +3071,7 @@ paths:
           $ref: "#/components/responses/NotFound"
   /wms/picklists/orders/{id}:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - WMS Picking
@@ -3121,7 +3121,7 @@ paths:
           $ref: "#/components/responses/NotFound"
   /wms/picklists/{id}/orders/{salesorder_id}:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     put:
       tags:
         - WMS Picking
@@ -3221,7 +3221,7 @@ paths:
                 $ref: "#/components/schemas/ErrorEnvelope"
   /wms/picklists/{id}/scans:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     post:
       tags:
         - WMS Picking
@@ -3311,7 +3311,7 @@ paths:
                 $ref: "#/components/schemas/ErrorEnvelope"
   /wms/picklists/{id}/picker:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     put:
       tags:
         - WMS Picking
@@ -3381,7 +3381,7 @@ paths:
                 $ref: "#/components/schemas/ErrorEnvelope"
   /wms/packlists/ready-to-pack:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - WMS Packing
@@ -3449,7 +3449,7 @@ paths:
           $ref: "#/components/responses/Forbidden"
   /wms/packlists:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - WMS Packing
@@ -3590,7 +3590,7 @@ paths:
                 $ref: "#/components/schemas/ErrorEnvelope"
   /wms/packlists/finished:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - WMS Packing
@@ -3656,7 +3656,7 @@ paths:
           $ref: "#/components/responses/Forbidden"
   /wms/packlists/{id}:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - WMS Packing
@@ -3765,7 +3765,7 @@ paths:
                 $ref: "#/components/schemas/ErrorEnvelope"
   /wms/packlists/orders/{id}:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - WMS Packing
@@ -3816,7 +3816,7 @@ paths:
           $ref: "#/components/responses/NotFound"
   /wms/packlists/{id}/items:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     patch:
       tags:
         - WMS Packing
@@ -3904,7 +3904,7 @@ paths:
                 $ref: "#/components/schemas/ErrorEnvelope"
   /wms/shipments/ready-to-ship:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - WMS Shipments
@@ -3997,7 +3997,7 @@ paths:
           $ref: "#/components/responses/Forbidden"
   /wms/shipments/orders/{id}:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - WMS Shipments
@@ -4047,7 +4047,7 @@ paths:
           $ref: "#/components/responses/NotFound"
   /wms/shipments:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - WMS Shipments
@@ -4219,7 +4219,7 @@ paths:
                 $ref: "#/components/schemas/ErrorEnvelope"
   /wms/shipments/{id}:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - WMS Shipments
@@ -4325,7 +4325,7 @@ paths:
                 $ref: "#/components/schemas/ErrorEnvelope"
   /wms/shipments/{id}/orders:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     post:
       tags:
         - WMS Shipments
@@ -4403,7 +4403,7 @@ paths:
                 $ref: "#/components/schemas/ErrorEnvelope"
   /wms/shipments/{id}/orders/{salesorder_id}:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     delete:
       tags:
         - WMS Shipments
@@ -4470,7 +4470,7 @@ paths:
                 $ref: "#/components/schemas/ErrorEnvelope"
   /wms/shipments/{id}/print:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - WMS Shipments
@@ -4520,7 +4520,7 @@ paths:
           $ref: "#/components/responses/ReportUnavailable"
   /wms/inbound/purchase-orders:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - WMS Inbound
@@ -4606,7 +4606,7 @@ paths:
           $ref: "#/components/responses/Forbidden"
   /wms/inbound/purchase-orders/{id}:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - WMS Inbound
@@ -4656,7 +4656,7 @@ paths:
           $ref: "#/components/responses/NotFound"
   /wms/inbound/purchase-orders/{id}/bills:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     post:
       tags:
         - WMS Inbound
@@ -4764,7 +4764,7 @@ paths:
                 $ref: "#/components/schemas/ErrorEnvelope"
   /wms/inbound/transfers:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - WMS Inbound
@@ -4842,7 +4842,7 @@ paths:
           $ref: "#/components/responses/Forbidden"
   /wms/inbound/transfers/{id}:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - WMS Inbound
@@ -4994,7 +4994,7 @@ paths:
                 $ref: "#/components/schemas/ErrorEnvelope"
   /wms/inbound/online-channel-return:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - WMS Inbound
@@ -5094,7 +5094,7 @@ paths:
           $ref: "#/components/responses/Forbidden"
   /wms/inbound/item-receives:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - WMS Inbound
@@ -5200,7 +5200,7 @@ paths:
           $ref: "#/components/responses/Forbidden"
   /wms/inbound/item-receives/bills/{id}:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - WMS Inbound
@@ -5247,7 +5247,7 @@ paths:
           $ref: "#/components/responses/NotFound"
   /wms/inbound/item-receives/bills/{id}/barcodes:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - WMS Inbound
@@ -5297,7 +5297,7 @@ paths:
           $ref: "#/components/responses/ReportUnavailable"
   /wms/inbound/item-receives/transfers/{id}:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - WMS Inbound
@@ -5348,7 +5348,7 @@ paths:
           $ref: "#/components/responses/NotFound"
   /wms/inbound/item-receives/sales-returns/source:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - WMS Inbound
@@ -5406,7 +5406,7 @@ paths:
           $ref: "#/components/responses/NotFound"
   /wms/inbound/item-receives/sales-returns:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     post:
       tags:
         - WMS Inbound
@@ -5498,7 +5498,7 @@ paths:
           $ref: "#/components/responses/Forbidden"
   /wms/inbound/item-receives/sales-returns/{id}:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - WMS Inbound
@@ -5544,7 +5544,7 @@ paths:
           $ref: "#/components/responses/NotFound"
   /wms/inbound/item-putaway:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - WMS Putaway
@@ -5738,7 +5738,7 @@ paths:
                 request_id: 3fa4c1e0-1234-4a5b-8c6d-c1d2e3f4a5b6
   /wms/inbound/item-putaway/{id}:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - WMS Putaway
@@ -5785,7 +5785,7 @@ paths:
           $ref: "#/components/responses/NotFound"
   /wms/inbound/item-putaway/{id}/items:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     post:
       tags:
         - WMS Putaway
@@ -5876,7 +5876,7 @@ paths:
                 request_id: 3fa4c1e0-1234-4a5b-8c6d-c1d2e3f4a5b6
   /wms/inbound/item-putaway/{id}/finish:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     post:
       tags:
         - WMS Putaway
@@ -5944,7 +5944,7 @@ paths:
                 request_id: 3fa4c1e0-1234-4a5b-8c6d-c1d2e3f4a5b6
   /wms/outbound/purchase-returns:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - WMS Outbound
@@ -6117,7 +6117,7 @@ paths:
           $ref: "#/components/responses/Forbidden"
   /wms/outbound/purchase-returns/suppliers:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - WMS Outbound
@@ -6173,7 +6173,7 @@ paths:
           $ref: "#/components/responses/Forbidden"
   /wms/outbound/purchase-returns/suppliers/{id}/bills:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - WMS Outbound
@@ -6234,7 +6234,7 @@ paths:
           $ref: "#/components/responses/NotFound"
   /wms/outbound/purchase-returns/bills/{id}/items:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - WMS Outbound
@@ -6293,7 +6293,7 @@ paths:
           $ref: "#/components/responses/NotFound"
   /wms/outbound/purchase-returns/{id}:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - WMS Outbound
@@ -6336,7 +6336,7 @@ paths:
           $ref: "#/components/responses/NotFound"
   /wms/outbound/transfers-out/open:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - WMS Outbound
@@ -6410,7 +6410,7 @@ paths:
           $ref: "#/components/responses/Forbidden"
   /wms/outbound/transfers-out/in-transit:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - WMS Outbound
@@ -6485,7 +6485,7 @@ paths:
           $ref: "#/components/responses/Forbidden"
   /wms/outbound/transfers-out/finished:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - WMS Outbound
@@ -6559,7 +6559,7 @@ paths:
           $ref: "#/components/responses/Forbidden"
   /wms/outbound/transfers-out:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     post:
       tags:
         - WMS Outbound
@@ -6636,7 +6636,7 @@ paths:
           $ref: "#/components/responses/Forbidden"
   /wms/outbound/transfers-out/{id}:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - WMS Outbound
@@ -6684,7 +6684,7 @@ paths:
           $ref: "#/components/responses/NotFound"
   /wms/outbound/transfers-out/{id}/print:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     post:
       tags:
         - WMS Outbound
@@ -6748,7 +6748,7 @@ paths:
           $ref: "#/components/responses/NotFound"
   /finance/invoices:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - Finance
@@ -6912,7 +6912,7 @@ paths:
           $ref: "#/components/responses/Forbidden"
   /finance/invoices/{id}:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - Finance
@@ -6955,7 +6955,7 @@ paths:
           $ref: "#/components/responses/NotFound"
   /finance/invoices/{id}/cogs:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - Finance
@@ -7000,7 +7000,7 @@ paths:
           $ref: "#/components/responses/NotFound"
   /finance/sales-returns:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - Finance
@@ -7165,7 +7165,7 @@ paths:
           $ref: "#/components/responses/Forbidden"
   /finance/sales-returns/{id}:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - Finance
@@ -7206,7 +7206,7 @@ paths:
           $ref: "#/components/responses/NotFound"
   /finance/bills:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - Finance
@@ -7362,7 +7362,7 @@ paths:
           $ref: "#/components/responses/Forbidden"
   /finance/bills/{id}:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - Finance
@@ -7403,7 +7403,7 @@ paths:
           $ref: "#/components/responses/NotFound"
   /finance/purchase-returns:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - Finance
@@ -7556,7 +7556,7 @@ paths:
           $ref: "#/components/responses/Forbidden"
   /finance/purchase-returns/{id}:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - Finance
@@ -7597,7 +7597,7 @@ paths:
           $ref: "#/components/responses/NotFound"
   /finance/customer-payments:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - Finance
@@ -7760,7 +7760,7 @@ paths:
           $ref: "#/components/responses/Forbidden"
   /finance/customer-payments/{id}:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - Finance
@@ -7801,7 +7801,7 @@ paths:
           $ref: "#/components/responses/NotFound"
   /finance/supplier-payments:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - Finance
@@ -7962,7 +7962,7 @@ paths:
           $ref: "#/components/responses/Forbidden"
   /finance/supplier-payments/{id}:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - Finance
@@ -8003,7 +8003,7 @@ paths:
           $ref: "#/components/responses/NotFound"
   /finance/cash-bank-transactions:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - Finance
@@ -8153,7 +8153,7 @@ paths:
           $ref: "#/components/responses/Forbidden"
   /finance/cash-bank-transactions/{id}:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - Finance
@@ -8194,7 +8194,7 @@ paths:
           $ref: "#/components/responses/NotFound"
   /finance/supplier-contacts:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - Finance
@@ -8245,7 +8245,7 @@ paths:
           $ref: "#/components/responses/Forbidden"
   /finance/supplier-contacts/{id}:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - Finance
@@ -8286,7 +8286,7 @@ paths:
           $ref: "#/components/responses/NotFound"
   /finance/customer-contacts:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - Finance
@@ -8343,7 +8343,7 @@ paths:
           $ref: "#/components/responses/Forbidden"
   /finance/customer-contacts/{id}:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - Finance
@@ -8384,7 +8384,7 @@ paths:
           $ref: "#/components/responses/NotFound"
   /finance/sales-orders:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - Finance
@@ -8564,7 +8564,7 @@ paths:
           $ref: "#/components/responses/Forbidden"
   /finance/sales-orders/{id}:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - Finance
@@ -8605,7 +8605,7 @@ paths:
           $ref: "#/components/responses/NotFound"
   /finance/sales-orders/{id}/escrow:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - Finance
@@ -8659,7 +8659,7 @@ paths:
           $ref: "#/components/responses/NotFound"
   /finance/purchase-orders:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - Finance
@@ -8803,7 +8803,7 @@ paths:
           $ref: "#/components/responses/Forbidden"
   /finance/purchase-orders/{id}:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - Finance
@@ -8844,7 +8844,7 @@ paths:
           $ref: "#/components/responses/NotFound"
   /finance/assets:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - Finance
@@ -8898,7 +8898,7 @@ paths:
           $ref: "#/components/responses/Forbidden"
   /finance/assets/{id}:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - Finance
@@ -8939,7 +8939,7 @@ paths:
           $ref: "#/components/responses/NotFound"
   /finance/assets/{id}/depreciations:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - Finance
@@ -8993,7 +8993,7 @@ paths:
           $ref: "#/components/responses/NotFound"
   /finance/accounts:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - Finance
@@ -9035,7 +9035,7 @@ paths:
           $ref: "#/components/responses/Forbidden"
   /finance/accounts/categories:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - Finance
@@ -9077,7 +9077,7 @@ paths:
           $ref: "#/components/responses/Forbidden"
   /finance/accounts/{id}:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - Finance
@@ -9118,7 +9118,7 @@ paths:
           $ref: "#/components/responses/NotFound"
   /finance/taxes:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - Finance
@@ -9160,7 +9160,7 @@ paths:
           $ref: "#/components/responses/Forbidden"
   /finance/journals:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - Finance
@@ -9275,7 +9275,7 @@ paths:
           $ref: "#/components/responses/Forbidden"
   /finance/journals/{id}:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - Finance
@@ -9316,7 +9316,7 @@ paths:
           $ref: "#/components/responses/NotFound"
   /regions/provinces:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - Reference
@@ -9351,7 +9351,7 @@ paths:
           $ref: "#/components/responses/Unauthorized"
   /regions/cities:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - Reference
@@ -9395,7 +9395,7 @@ paths:
           $ref: "#/components/responses/Unauthorized"
   /regions/districts:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - Reference
@@ -9439,7 +9439,7 @@ paths:
           $ref: "#/components/responses/Unauthorized"
   /regions/subdistricts:
     parameters:
-      - $ref: "#/components/parameters/JblMerchantId"
+      - $ref: "#/components/parameters/JubelioMerchantId"
     get:
       tags:
         - Reference
@@ -9493,7 +9493,7 @@ components:
         `POST /oauth/token` for an access token and a refresh token.
 
         Send the access token as `Authorization: Bearer <token>` on every
-        gateway request, together with the `x-jbl-merchant-id` header naming the
+        gateway request, together with the `Jubelio-Merchant-Id` header naming the
         merchant the token was issued for. A token only authorizes the scopes
         the merchant approved at install; a call outside those scopes gets
         `403` with `error.code: endpoint_not_authorized`.
@@ -9564,8 +9564,8 @@ components:
             finance.supplier_payment.create: Create supplier payments
             finance.tax.read: Read taxes
   parameters:
-    JblMerchantId:
-      name: x-jbl-merchant-id
+    JubelioMerchantId:
+      name: Jubelio-Merchant-Id
       in: header
       required: true
       description: |
@@ -9635,7 +9635,7 @@ components:
     BadRequest:
       description: |
         The request body, query, or path failed validation, or the
-        `x-jbl-merchant-id` header is missing (`missing_merchant`).
+        `Jubelio-Merchant-Id` header is missing (`missing_merchant`).
       headers:
         X-Request-ID:
           $ref: "#/components/headers/XRequestId"
@@ -9653,7 +9653,7 @@ components:
     Unauthorized:
       description: |
         The access token is missing, malformed, expired, or has been
-        revoked (for example, the app was uninstalled), or `x-jbl-merchant-id`
+        revoked (for example, the app was uninstalled), or `Jubelio-Merchant-Id`
         names a merchant other than the one the token was issued for.
       headers:
         X-Request-ID:

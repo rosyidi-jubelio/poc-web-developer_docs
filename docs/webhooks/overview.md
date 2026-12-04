@@ -80,7 +80,7 @@ Every event uses the same envelope. Only `event_code`, `action` and the id insid
 | `data` | The id of the changed record. The field name depends on the event. |
 
 The payload carries only the record id. To read the record, call the API with the access token and
-`x-jbl-merchant-id` of that merchant. Your app needs the scope for that endpoint.
+`Jubelio-Merchant-Id` of that merchant. Your app needs the scope for that endpoint.
 
 ## Headers
 

@@ -40,7 +40,7 @@ function formFields(json: string): Record<string, string> | null {
 type Result = {status: number; statusText: string; ms: number; headers: [string, string][]; body: string};
 
 const operations = tool.operations as Operation[];
-const MERCHANT_HEADER = 'x-jbl-merchant-id';
+const MERCHANT_HEADER = 'jubelio-merchant-id';
 const TOKEN_HINT =
   'Your access token from `POST /oauth/token`. Sent as the `Authorization: Bearer` header. It stays in this browser tab and is cleared when you leave the page.';
 

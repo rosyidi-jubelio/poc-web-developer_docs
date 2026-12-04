@@ -44,7 +44,7 @@ Save the tokens together with the `merchant_id`.
 ```bash
 curl "$JUBELIO_API_BASE/merchant" \
   -H "Authorization: Bearer <access_token>" \
-  -H "x-jbl-merchant-id: <merchant_id>"
+  -H "Jubelio-Merchant-Id: <merchant_id>"
 ```
 
 ```json

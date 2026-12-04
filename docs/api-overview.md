@@ -23,7 +23,7 @@ Every call except `POST /oauth/token` sends these headers. See [Authentication](
 
 ```http
 Authorization: Bearer <access_token>
-x-jbl-merchant-id: <merchant_id>
+Jubelio-Merchant-Id: <merchant_id>
 ```
 
 ## Responses

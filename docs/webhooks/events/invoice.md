@@ -34,6 +34,6 @@ Sent when an invoice is created or changed.
 
 ## Read the record
 
-Call [`GET /invoices`](/docs/api/finance/invoices/list-invoices) with the access token and `x-jbl-merchant-id` of the merchant in the payload, and find the invoice whose `invoice_id` matches.
+Call [`GET /invoices`](/docs/api/finance/invoices/list-invoices) with the access token and `Jubelio-Merchant-Id` of the merchant in the payload, and find the invoice whose `invoice_id` matches.
 
 See [Webhooks](../overview.md) for headers, verification and retries.

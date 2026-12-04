@@ -91,10 +91,10 @@ Send two headers on every API call:
 
 ```http
 Authorization: Bearer <access_token>
-x-jbl-merchant-id: <merchant_id>
+Jubelio-Merchant-Id: <merchant_id>
 ```
 
-`x-jbl-merchant-id` is the `merchant_id` you received with the token. If your app is installed by
+`Jubelio-Merchant-Id` is the `merchant_id` you received with the token. If your app is installed by
 many merchants, always send the token and `merchant_id` of the same merchant.
 
 ## 4. Refresh the access token
@@ -107,7 +107,7 @@ refresh token**. Always save the new refresh token and use it next time.
 
 | Status | `error.code` | What to do |
 | ------ | ------------ | ---------- |
-| 400 | `missing_merchant` | Add the `x-jbl-merchant-id` header. |
+| 400 | `missing_merchant` | Add the `Jubelio-Merchant-Id` header. |
 | 401 | `invalid_token` | Refresh the token, and check the token and `merchant_id` belong to the same merchant. |
 | 402 | `subscription_inactive` | The merchant's subscription to your app is not active. |
 | 403 | `endpoint_not_authorized` | Your app does not have the scope this endpoint needs. |
