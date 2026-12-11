@@ -10,7 +10,7 @@ the [API reference](/docs/api).
 
 ```bash
 export JUBELIO_AUTH_BASE="https://open-api-auth.qm-staging-k8s.jubelio.io"
-export JUBELIO_API_BASE="https://poc-open-api.qm-staging-k8s.jubelio.io/openapi/v1"
+export JUBELIO_API_BASE="https://kong.rnd.jubelio.io/openapi/v1"
 ```
 
 ## 1. Get tokens

@@ -76,7 +76,7 @@ Before writing the copy, `scripts/sync-openapi.mjs`:
 
 1. Replaces `servers` with the public base URL from `PUBLIC_API_BASE_URL`
    (default in `scripts/api-config.mjs`, currently the staging host
-   `https://poc-open-api.qm-staging-k8s.jubelio.io/openapi/v1` until production is ready; also
+   `https://kong.rnd.jubelio.io/openapi/v1` until production is ready; also
    update the example in `docs/getting-started/first-api-call.md` when it changes). Other
    servers in the source spec, such as local, are not published.
 2. Removes details external developers do not need: every regex `pattern` on fields, and the

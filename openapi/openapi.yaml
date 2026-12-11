@@ -84,7 +84,7 @@ info:
     The OAuth token endpoint is the one exception: it returns a plain OAuth
     2.0 token response, not this envelope (see `POST /oauth/token`).
 servers:
-  - url: https://poc-open-api.qm-staging-k8s.jubelio.io/openapi/v1
+  - url: https://kong.rnd.jubelio.io/openapi/v1
 security:
   - oauth2: []
 tags:

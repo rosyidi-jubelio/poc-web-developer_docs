@@ -69,7 +69,7 @@ Tokens come from the auth host, not from the API base URL:
 | | Base URL |
 | --- | --- |
 | Auth (`POST /oauth/token`) | `https://open-api-auth.qm-staging-k8s.jubelio.io` |
-| Every other endpoint | `https://poc-open-api.qm-staging-k8s.jubelio.io/openapi/v1` |
+| Every other endpoint | `https://kong.rnd.jubelio.io/openapi/v1` |
 
 Call `POST /oauth/token` from your backend with a form encoded body
 (`application/x-www-form-urlencoded`): `grant_type=authorization_code`, the `code`, your
