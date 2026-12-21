@@ -51,7 +51,7 @@ sequenceDiagram
 
 ## 1. Receive the ID token on launch
 
-Every time a merchant opens your app, the App Store loads your app URL with a fresh session
+Every time a merchant opens your app, the App Store loads your app URL with a fresh ID
 token in the query string:
 
 ```
