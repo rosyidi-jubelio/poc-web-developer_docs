@@ -24,7 +24,7 @@ const cards = [
   {
     title: "Embedded apps",
     to: "/docs/embedded-apps",
-    body: "Run your app inside the Jubelio App Store and verify the session token.",
+    body: "Run your app inside the Jubelio App Store and verify the ID token.",
     icon: (
       <>
         <rect x="3" y="4" width="18" height="16" rx="2" />

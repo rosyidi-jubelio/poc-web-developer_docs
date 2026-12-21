@@ -36,7 +36,7 @@ Open the **API Keys** tab of your app to copy the **Client ID** and **Client sec
 client secret on your server only.
 
 If you regenerate the secret, the old one keeps working for `POST /oauth/token` for one hour, so
-you can deploy the new one without downtime. Session tokens for [embedded apps](../embedded-apps.md)
+you can deploy the new one without downtime. ID tokens for [embedded apps](../embedded-apps.md)
 are signed with the new secret right away, so verify with both secrets during that hour.
 
 ## 4. Test in the sandbox

@@ -139,7 +139,7 @@ docs/
   intro.md                 Overview (served at /docs/)
   getting-started/         Create an app, first API call
   authentication.md        Install flow, tokens, required headers
-  embedded-apps.md         Session token (stub)
+  embedded-apps.md         ID token
   webhooks.md              Stub
   api-overview.md          API reference landing page (/docs/api)
 src/pages/api-testing.tsx  API testing tool (/api-testing)

@@ -5,20 +5,32 @@ sidebar_position: 4
 
 # Embedded apps
 
-An embedded app opens inside the Jubelio App Store, in an iframe pointed at your app URL. Your
-page runs on your own domain, so it cannot see the merchant's Jubelio login. Jubelio gives your
-app a **session token** instead.
+An embedded app opens inside Jubelio, in an iframe pointed at your app URL. Your page runs on
+your own domain, so it cannot see the merchant's Jubelio login. Jubelio gives your app an
+**ID token** instead.
 
-## What the session token is for
+## What the ID token is
 
-The session token tells your app which merchant user is opening it. Use it the way you would use
-a login: your backend verifies it once, then creates its own session for that user, and from then
-on your app works with its own session.
+The ID token is a JWT, shaped like an [OpenID Connect ID token](https://openid.net/specs/openid-connect-core-1_0.html#IDToken).
+Your backend verifies it to confirm that a request came from an authenticated Jubelio user, and
+to learn which merchant and which user that is.
 
-This is the recommended way to build an embedded app. Do not ask for a session token on every
-request to your backend.
+### Use cases
 
-The session token only says who is viewing. It is not accepted by the Open API. To read or write
+- **Backend authentication:** verify that a request to your backend comes from a Jubelio user.
+- **Session start:** create your app's own session for that merchant user, without relying on
+  third party cookies.
+- **Session recovery:** get a fresh ID token when your own session is gone while your app is
+  still open.
+
+Treat it like a login: your backend verifies it once, creates its own session, and works with that
+session from then on. Do not ask for an ID token on every request to your backend.
+
+Send ID tokens to your own backend only. Verifying the signature requires your client secret, so a
+third party service cannot check it without a credential that also lets it mint tokens your app
+would accept.
+
+The ID token only says who is viewing. It is not accepted by the Open API. To read or write
 merchant data, your backend uses the access token from the install, as described in
 [Authentication](./authentication.md).
 
@@ -29,36 +41,36 @@ sequenceDiagram
   participant App as Your backend
   participant API as Jubelio Open API
 
-  Store->>Page: Open your app URL with ?session_token=
-  Page->>App: GET your app URL with session_token
-  App->>App: Verify the session token, create your own session
+  Store->>Page: Open your app URL with ?id_token=
+  Page->>App: GET your app URL with id_token
+  App->>App: Verify the ID token, create your own session
   App-->>Page: Your page, signed in
   Page->>App: Later requests with your own session
   App->>API: API calls with the access token stored for that merchant
 ```
 
-## 1. Receive the session token on launch
+## 1. Receive the ID token on launch
 
 Every time a merchant opens your app, the App Store loads your app URL with a fresh session
 token in the query string:
 
 ```
-https://your-app.example.com/?session_token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+https://your-app.example.com/?id_token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 ```
 
-On your server, when the request carries `session_token`:
+On your server, when the request carries `id_token`:
 
-1. Verify it, as described in [Verify the session token](#3-verify-the-session-token).
+1. Verify it, as described in [Verify the ID token](#3-verify-the-id-token).
 2. Create your own session for that `merchant_id` and `sub`.
-3. Redirect to the same URL without `session_token`, so it does not end up in your analytics,
+3. Redirect to the same URL without `id_token`, so it does not end up in your analytics,
    logs or browser history.
 
 ```js
 app.get('/', (req, res, next) => {
-  const sessionToken = req.query.session_token;
-  if (!sessionToken) return next();
+  const idToken = req.query.id_token;
+  if (!idToken) return next();
 
-  const claims = verifySessionToken(sessionToken);
+  const claims = verifyIdToken(idToken);
   createAppSession(res, claims);
   res.redirect('/');
 });
@@ -66,7 +78,7 @@ app.get('/', (req, res, next) => {
 
 Do not log the query string of this request.
 
-## 2. Get a new session token with postMessage
+## 2. Get a new ID token with postMessage
 
 Your own session can be gone while your app is still open, for example after the merchant reloads
 the page or when your session expires. The token from the launch URL is no longer usable by then,
@@ -76,7 +88,7 @@ Send this message to the parent window:
 
 ```json
 {
-  "type": "jubelio.session_token.request"
+  "type": "jubelio.id_token.request"
 }
 ```
 
@@ -88,8 +100,8 @@ On success the App Store replies with:
 
 ```json
 {
-  "type": "jubelio.session_token",
-  "session_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "type": "jubelio.id_token",
+  "id_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
   "expires_in": 120
 }
 ```
@@ -98,7 +110,7 @@ If it cannot issue a token, it replies with:
 
 ```json
 {
-  "type": "jubelio.session_token.error",
+  "type": "jubelio.id_token.error",
   "error": "app_not_installed"
 }
 ```
@@ -117,22 +129,22 @@ Before you trust a reply, check that `event.origin` is the Jubelio App Store ori
 ```js
 const JUBELIO_ORIGIN = 'https://app-store.jubelio.com';
 
-export function getSessionToken(timeoutMs = 5000) {
+export function getIdToken(timeoutMs = 5000) {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
       window.removeEventListener('message', onMessage);
-      reject(new Error('session token request timed out'));
+      reject(new Error('ID token request timed out'));
     }, timeoutMs);
 
     function onMessage(event) {
       if (event.origin !== JUBELIO_ORIGIN || event.source !== window.parent) return;
       const msg = event.data;
 
-      if (msg?.type === 'jubelio.session_token') {
+      if (msg?.type === 'jubelio.id_token') {
         clearTimeout(timer);
         window.removeEventListener('message', onMessage);
-        resolve(msg.session_token);
-      } else if (msg?.type === 'jubelio.session_token.error') {
+        resolve(msg.id_token);
+      } else if (msg?.type === 'jubelio.id_token.error') {
         clearTimeout(timer);
         window.removeEventListener('message', onMessage);
         reject(new Error(msg.error));
@@ -140,23 +152,23 @@ export function getSessionToken(timeoutMs = 5000) {
     }
 
     window.addEventListener('message', onMessage);
-    window.parent.postMessage({ type: 'jubelio.session_token.request' }, JUBELIO_ORIGIN);
+    window.parent.postMessage({ type: 'jubelio.id_token.request' }, JUBELIO_ORIGIN);
   });
 }
 
-const sessionToken = await getSessionToken();
+const idToken = await getIdToken();
 await fetch('/session', {
   method: 'POST',
-  headers: { Authorization: `Bearer ${sessionToken}` },
+  headers: { Authorization: `Bearer ${idToken}` },
 });
 ```
 
 Your `/session` endpoint verifies the token and creates your own session, the same way as on
 launch.
 
-## 3. Verify the session token
+## 3. Verify the ID token
 
-The session token is a JWT signed with HS256 using your client secret. It lives for 2 minutes and
+The ID token is a JWT signed with HS256 using your client secret. It lives for 2 minutes and
 carries these claims:
 
 | Claim | Meaning |
@@ -173,14 +185,14 @@ On your backend:
 1. Verify the signature with your client secret. Accept only HS256.
 2. Check `exp`, allowing up to 10 seconds of clock skew.
 3. Check that `aud` is your Client ID.
-4. Store `jti` until the token expires, and reject a token you have already seen. A session token
+4. Store `jti` until the token expires, and reject a token you have already seen. An ID token
    is meant to be used once.
 
 ```js
 import jwt from 'jsonwebtoken';
 
-function verifySessionToken(sessionToken) {
-  return jwt.verify(sessionToken, process.env.JUBELIO_CLIENT_SECRET, {
+function verifyIdToken(idToken) {
+  return jwt.verify(idToken, process.env.JUBELIO_CLIENT_SECRET, {
     algorithms: ['HS256'],
     audience: process.env.JUBELIO_CLIENT_ID,
     clockTolerance: 10,
@@ -193,7 +205,7 @@ function verifySessionToken(sessionToken) {
 - **Create a new session on every launch.** Jubelio does not tell your app when a user signs out,
   loses access to the merchant, or uninstalls your app. A fresh session per launch keeps your app
   close to what is true in Jubelio. Keep your session short, a few hours at most.
-- **Tie your session to `merchant_id` and `sub`.** If a new session token names a different
+- **Tie your session to `merchant_id` and `sub`.** If a new ID token names a different
   merchant or user than your current session, drop the old session and use the new one. One
   browser can open your app for several merchants, and mixing them up shows one merchant's data
   to another.
