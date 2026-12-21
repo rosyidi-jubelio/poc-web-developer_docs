@@ -92,9 +92,8 @@ Send this message to the parent window:
 }
 ```
 
-Always pass the Jubelio App Store origin, `https://app-store.jubelio.com`, as the target origin,
-never `*`. That way the message is only delivered if your page really is inside the Jubelio
-App Store.
+Always pass the Jubelio origin, `https://v2.jubelio.com`, as the target origin, never `*`. That
+way the message is only delivered if your page really is inside Jubelio.
 
 On success the App Store replies with:
 
@@ -123,11 +122,11 @@ If it cannot issue a token, it replies with:
 The App Store does not reply at all when your page origin does not match the app URL registered
 for your app. Use a timeout so your page does not wait forever.
 
-Before you trust a reply, check that `event.origin` is the Jubelio App Store origin and
+Before you trust a reply, check that `event.origin` is the Jubelio origin and
 `event.source` is `window.parent`. Ignore every other message.
 
 ```js
-const JUBELIO_ORIGIN = 'https://app-store.jubelio.com';
+const JUBELIO_ORIGIN = 'https://v2.jubelio.com';
 
 export function getIdToken(timeoutMs = 5000) {
   return new Promise((resolve, reject) => {
