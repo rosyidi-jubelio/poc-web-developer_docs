@@ -60,10 +60,7 @@ curl "$JUBELIO_API_BASE/merchant" \
       "current_period_ends_at": "2026-11-03T10:00:00Z",
       "grace_period_ends_at": null
     }
-  },
-  "meta": null,
-  "error": null,
-  "request_id": "3fa4c1e0-1234-4a5b-8c6d-c1d2e3f4a5b6"
+  }
 }
 ```
 

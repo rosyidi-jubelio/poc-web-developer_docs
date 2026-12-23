@@ -1,5 +1,5 @@
 // The success response only: its fields as a Properties / Type / Description table, with an
-// example right below. Errors share the envelope described in the API overview; response
+// example right below. Errors share the format described in the API overview; response
 // headers are left out.
 import React, {type ReactNode} from 'react';
 import BrowserOnly from '@docusaurus/BrowserOnly';

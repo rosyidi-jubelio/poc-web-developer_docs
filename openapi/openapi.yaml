@@ -21,57 +21,33 @@ info:
 
     ## Response format
 
-    Every resource endpoint (everything except the OAuth token endpoint)
-    wraps its payload in the same envelope:
+    A successful response (every endpoint except the OAuth token endpoint)
+    holds its payload in `data`: an object for a single resource, an array
+    for a list.
 
     ```json
-    {
-      "data": { },
-      "meta": null,
-      "error": null,
-      "request_id": "3fa4c1e0-...-c1d2e3f4a5b6"
-    }
+    { "data": { } }
     ```
 
-    - `data` holds the actual payload: an object for a single resource, an
-      array for a list.
-    - `meta` carries paging info on list endpoints, `null` otherwise.
-    - `error` is always `null` on a successful response.
-    - `request_id` is a UUID generated fresh per request, also echoed in the
-      `X-Request-ID` response header. Include it when reporting a problem.
+    Lists that take `page` and `page_size` do not report the page or a total.
+    To read every page, request the next `page` until a page returns fewer
+    rows than `page_size`.
 
-    Paged list endpoints (those taking `page` and `page_size`) add the page they returned to `meta`:
+    A failed response has no `data`, only the problem:
 
     ```json
-    {
-      "data": [ ],
-      "meta": { "page": 1, "page_size": 20 },
-      "error": null,
-      "request_id": "3fa4c1e0-...-c1d2e3f4a5b6"
-    }
+    { "code": "location_not_found", "message": "Location 12 does not exist" }
     ```
 
-    Lists do not report a total. To read every page, request the next `page` until a page
-    returns fewer rows than `page_size`.
+    - `code` is a stable, lowercase snake_case identifier. Branch on it
+      together with the HTTP status. Each operation lists its own codes;
+      `validation_error` (400) covers every request validation failure, and
+      `internal_error` (500) is any unexpected failure.
+    - `message` is for people reading logs and may change. For
+      `internal_error` it is always generic.
 
-    On failure, `data` and `meta` are `null` and `error` carries the problem:
-
-    ```json
-    {
-      "data": null,
-      "meta": null,
-      "error": { "code": "endpoint_not_authorized", "message": "endpoint_not_authorized: this endpoint is not authorized for the current access token (requires scope: catalog.product.read)" },
-      "request_id": "3fa4c1e0-...-c1d2e3f4a5b6"
-    }
-    ```
-
-    - `code` is a lowercase, snake_case identifier. `endpoint_not_authorized` (403)
-      and `internal_error` (500) are stable. Catalog endpoints document their
-      codes per response and use `validation_error` for every request
-      validation failure. Outside Catalog the codes are not yet fixed, so match
-      on HTTP status first and treat `code` as a hint.
-    - `message` is human-readable, for debugging only. `internal_error` always
-      carries a generic message.
+    The request id is in the `X-Request-ID` response header, not in the body.
+    Include it when reporting a problem.
 
     ## Scopes
 
@@ -82,7 +58,8 @@ info:
     valid token.
 
     The OAuth token endpoint is the one exception: it returns a plain OAuth
-    2.0 token response, not this envelope (see `POST /oauth/token`).
+    2.0 token response and OAuth 2.0 errors, not this format (see
+    `POST /oauth/token`).
 servers:
   - url: https://kong.rnd.jubelio.io/openapi/v1
 security:
@@ -177,9 +154,23 @@ paths:
               schema:
                 $ref: "#/components/schemas/TokenResponse"
         "400":
-          $ref: "#/components/responses/BadRequest"
+          description: The request or the grant was refused.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OAuthError"
         "401":
-          $ref: "#/components/responses/Unauthorized"
+          description: Client authentication failed (`invalid_client`).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OAuthError"
+        "500":
+          description: The request could not be completed (`server_error`). Retry later.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OAuthError"
   /merchant:
     parameters:
       - $ref: "#/components/parameters/JubelioMerchantId"
@@ -231,12 +222,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorEnvelope"
               example:
-                data: null
-                meta: null
-                error:
-                  code: app_store_unavailable
-                  message: app_store_unavailable
-                request_id: 3fa4c1e0-1234-4a5b-8c6d-c1d2e3f4a5b6
+                code: app_store_unavailable
+                message: app_store_unavailable
   /stores:
     parameters:
       - $ref: "#/components/parameters/JubelioMerchantId"
@@ -247,7 +234,7 @@ paths:
       description: |
         Returns every store of the merchant in one list: internal stores
         (`channel_id` 1) first, then stores connected to a marketplace. The
-        list is not paged and takes no parameters, so `meta` is `null`.
+        list is not paged and takes no parameters.
 
         Use `store_id` to match the store on orders, prices and stock.
         `channel_name` is `null` for internal stores. Inactive stores are
@@ -285,9 +272,6 @@ paths:
                     channel_id: 64
                     channel_name: SHOPEE
                     is_active: true
-                meta: null
-                error: null
-                request_id: 3fa4c1e0-1234-4a5b-8c6d-c1d2e3f4a5b6
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -394,12 +378,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorEnvelope"
               example:
-                data: null
-                meta: null
-                error:
-                  code: parent_category_not_found
-                  message: parent_category_not_found
-                request_id: 3f6c2a5e-8f0e-4b8e-9a51-2f0c7d1e4b11
+                code: parent_category_not_found
+                message: Parent category 99 does not exist
         "500":
           $ref: "#/components/responses/InternalError"
   /catalog/categories/{category_id}:
@@ -446,6 +426,8 @@ paths:
       description: |
         Full replace: both `category_name` and `parent_id` are required.
         Only available for merchants with custom categories enabled.
+        Returns only `status`; read the category with
+        `GET /catalog/categories/{category_id}`.
       operationId: updateCategory
       security:
         - oauth2:
@@ -473,7 +455,7 @@ paths:
                   - type: object
                     properties:
                       data:
-                        $ref: "#/components/schemas/Category"
+                        $ref: "#/components/schemas/ActionResult"
         "400":
           $ref: "#/components/responses/ValidationError"
         "401":
@@ -498,12 +480,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorEnvelope"
               example:
-                data: null
-                meta: null
-                error:
-                  code: invalid_parent_category
-                  message: invalid_parent_category
-                request_id: 3f6c2a5e-8f0e-4b8e-9a51-2f0c7d1e4b11
+                code: invalid_parent_category
+                message: A category cannot be its own parent
         "500":
           $ref: "#/components/responses/InternalError"
   /catalog/categories/{category_id}/children:
@@ -521,7 +499,7 @@ paths:
         - Categories
       summary: List Child Categories
       description: |
-        Direct children of the category, sorted by name. Not paginated (`meta` is null).
+        Direct children of the category, sorted by name. Not paginated.
         `GET /catalog/categories/0/children` returns the root categories (start of the tree).
       operationId: listCategoryChildren
       security:
@@ -543,7 +521,7 @@ paths:
                       data:
                         type: array
                         items:
-                          $ref: "#/components/schemas/Category"
+                          $ref: "#/components/schemas/ChildCategory"
         "400":
           $ref: "#/components/responses/ValidationError"
         "401":
@@ -704,12 +682,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorEnvelope"
               example:
-                data: null
-                meta: null
-                error:
-                  code: channel_category_not_found
-                  message: channel_category_not_found
-                request_id: 3f6c2a5e-8f0e-4b8e-9a51-2f0c7d1e4b11
+                code: channel_category_not_found
+                message: Channel category 100999 does not exist on channel 64
         "500":
           $ref: "#/components/responses/InternalError"
   /catalog/categories/{category_id}/mappings/{channel_id}/attributes:
@@ -1030,6 +1004,8 @@ paths:
         Single product: omit `variations` (or send `[]`) and send exactly one SKU in
         `product_skus` without `variation_values`. SKU `sell_price` and `package_*` that are
         not sent fall back to the product values.
+        Returns only `item_group_id`. Read the product with
+        `GET /catalog/products/{item_group_id}`.
       operationId: createProduct
       security:
         - oauth2:
@@ -1102,7 +1078,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ProductEnvelope"
+                $ref: "#/components/schemas/ProductIdEnvelope"
         "400":
           $ref: "#/components/responses/ProductRejected"
         "401":
@@ -1123,6 +1099,64 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /catalog/products/archive:
+    parameters:
+      - $ref: "#/components/parameters/JubelioMerchantId"
+    post:
+      tags:
+        - Products
+      summary: Archive SKUs
+      description: |
+        Archives SKUs by `item_id`. Archived SKUs are left out of active product lists
+        and are also archived on the connected marketplace stores.
+      operationId: archiveProducts
+      security:
+        - oauth2:
+            - catalog.product.write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - item_ids
+              properties:
+                item_ids:
+                  type: array
+                  minItems: 1
+                  uniqueItems: true
+                  items:
+                    type: integer
+                    minimum: 1
+                  description: IDs of the SKUs to archive. See `GET /catalog/items`.
+            example:
+              item_ids:
+                - 5001
+                - 5002
+      responses:
+        "200":
+          description: SKUs archived
+          headers:
+            X-Request-ID:
+              $ref: "#/components/headers/XRequestId"
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/ActionResult"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/InternalError"
   /catalog/products/{item_group_id}:
@@ -1168,6 +1202,8 @@ paths:
 
         Note: SKU `variation_values` that are invalid in stored data (item without a
         value) are cleaned up by any product update.
+        Returns only `item_group_id`. Read the product with
+        `GET /catalog/products/{item_group_id}`.
       operationId: updateProduct
       security:
         - oauth2:
@@ -1190,7 +1226,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ProductEnvelope"
+                $ref: "#/components/schemas/ProductIdEnvelope"
         "400":
           $ref: "#/components/responses/ProductRejected"
         "401":
@@ -1228,6 +1264,8 @@ paths:
 
         Note: a product with a single SKU that has no images of its own gets a copy of
         the product images on that SKU.
+        Returns only `item_group_id`. Read the product with
+        `GET /catalog/products/{item_group_id}`.
       operationId: replaceProductImages
       security:
         - oauth2:
@@ -1251,7 +1289,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ProductEnvelope"
+                $ref: "#/components/schemas/ProductIdEnvelope"
         "400":
           $ref: "#/components/responses/ProductRejected"
         "401":
@@ -1279,6 +1317,8 @@ paths:
         - new SKUs are sent without `item_id`; their `sell_price` is the initial price.
         - `sell_price` of existing SKUs is ignored; use the price API.
         - for an existing SKU, sending `images` replaces that SKU's images.
+        Returns only `item_group_id`. Read the product with
+        `GET /catalog/products/{item_group_id}`.
       operationId: updateProductSkus
       security:
         - oauth2:
@@ -1312,7 +1352,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ProductEnvelope"
+                $ref: "#/components/schemas/ProductIdEnvelope"
         "400":
           $ref: "#/components/responses/ProductRejected"
         "401":
@@ -2013,7 +2053,8 @@ paths:
         - Prices
       summary: List Price Adjustment Items
       description: |
-        SKUs of the adjustment with the price and sync status per store/location.
+        SKUs of the adjustment with the sync status per store. The prices that were
+        set are not included.
         Sync status is not available for adjustments older than 90 days.
       operationId: listPriceAdjustmentItems
       security:
@@ -2162,15 +2203,6 @@ paths:
           schema:
             type: integer
             example: 9
-        - name: exclude_item_ids
-          in: query
-          description: SKUs to leave out (for example, already picked). Repeat the parameter for several values.
-          schema:
-            type: array
-            items:
-              type: integer
-          style: form
-          explode: true
       responses:
         "200":
           description: OK
@@ -2241,6 +2273,8 @@ paths:
 
         The marketplace push runs in the background: the response does not report whether the
         marketplace accepted the promotion.
+        Returns only `promotion_id`. Find the promotion with
+        `GET /catalog/promotions/online?type=slash-price`.
       operationId: createOnlineSlashPricePromotion
       security:
         - oauth2:
@@ -2303,7 +2337,7 @@ paths:
                   - type: object
                     properties:
                       data:
-                        $ref: "#/components/schemas/OnlineSlashPricePromotion"
+                        $ref: "#/components/schemas/PromotionCreated"
         "400":
           $ref: "#/components/responses/ValidationError"
         "401":
@@ -2330,7 +2364,7 @@ paths:
                 $ref: "#/components/schemas/ErrorEnvelope"
         "500":
           $ref: "#/components/responses/InternalError"
-  /locations:
+  /wms/locations:
     parameters:
       - $ref: "#/components/parameters/JubelioMerchantId"
     get:
@@ -2559,35 +2593,24 @@ paths:
         - WMS Orders
       summary: Print Shipping Labels
       description: |
-        Prints the shipping labels of up to 100 sales orders, the way the
-        warehouse screen in Jubelio does. Each order gets the document its
-        store's label settings choose, so one call can return several files
-        in `data.files`:
-
-        - a Jubelio label (PDF): plain, multi-package (internal orders with
-          more than one package), or in a marketplace's format (Lazada,
-          Shopee, TOCO, TikTok, Tokopedia, Lazada Choice PO);
-        - the marketplace's own label: a PDF for Shopee, Blibli, TikTok,
-          Lazada Choice and TOCO, an HTML page for Lazada and Tokopedia, as
-          the marketplace gives it;
-        - a manifest label (PDF) for the orders on Jubelio labels, when the
-          merchant skips the shipping step and has declined the data
-          protection terms.
+        Prints the Jubelio shipping labels of up to 100 sales orders, the way
+        the warehouse screen in Jubelio does. Each order gets the plain
+        Jubelio label, or the Jubelio label in a marketplace's format (Lazada,
+        Shopee, TOCO, TikTok, Tokopedia, Lazada Choice PO) when its store's
+        label settings choose it. The orders are grouped by channel, store
+        and label type: each group is one label in `data.labels`, with the
+        channel, the store and the URL of the document.
 
         Every printed order is marked label-printed. Orders whose label was
-        printed before are printed again (reprint). Canceled orders are left
-        out and listed in `salesorder_ids_not_printable`, and so are orders
-        of a Lazada Choice store without a matching label option. A document
-        that fails does not stop the others: it is listed in `data.failed`,
-        and the response is still `200`; a Jubelio label that could not be
-        generated right now is listed there with error `report_unavailable`
-        (retry later). Marketplace
-        documents only mark the orders the marketplace returned a label for.
-        Requires scope `wms.shipping_label.write`.
+        printed before are printed again (reprint). These orders are left out
+        and listed in `salesorder_ids_not_printable`: canceled orders, orders
+        whose store uses the marketplace's own label, and orders of a Lazada
+        Choice store without a matching label option. Requires scope
+        `wms.shipping_label.write`.
 
         Errors (`400`): `sales_order_not_found`, `validation_error`.
-        Errors (`409`): `labels_not_printable` (every order is canceled, or
-        no label option is set for them).
+        Errors (`409`): `labels_not_printable` (none of the orders can be
+        printed on a Jubelio label).
       operationId: printWmsShippingLabels
       security:
         - oauth2:
@@ -2605,7 +2628,7 @@ paths:
                 - 51820
       responses:
         "200":
-          description: OK. The label files, the documents that failed, and the orders that were left out.
+          description: OK. The labels printed and the orders that were left out.
           headers:
             X-Request-ID:
               $ref: "#/components/headers/XRequestId"
@@ -2634,12 +2657,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorEnvelope"
               example:
-                data: null
-                meta: null
-                error:
-                  code: labels_not_printable
-                  message: "labels_not_printable: the orders are canceled"
-                request_id: 3fa4c1e0-1234-4a5b-8c6d-c1d2e3f4a5b6
+                code: labels_not_printable
+                message: The orders are canceled
   /wms/orders/{id}/tracking:
     parameters:
       - $ref: "#/components/parameters/JubelioMerchantId"
@@ -2652,12 +2671,14 @@ paths:
         like adding or changing the tracking number in the warehouse screen.
         Besides saving them on the order lines, this pushes the number to the
         marketplace, marks the order shipped and sends the shipped webhook;
-        Jubelio and POS orders get `channel_status` `Shipped`. Shopify orders
-        shipped with Jubelio Shipment are skipped without saving.
+        Jubelio and POS orders get `channel_status` `Shipped`.
 
         The order must already be on a picklist (see `POST /wms/picklists`);
         the order's own picklist is used. Canceled orders cannot get a
         tracking number. Requires scope `wms.order_tracking.write`.
+
+        Returns `{ status: "ok" }`, also when a Shopify order shipped with
+        Jubelio Shipment is skipped without saving.
 
         Errors (`404`): `sales_order_not_found`.
         Errors (`409`): `order_canceled`, `order_not_picked`.
@@ -2683,7 +2704,7 @@ paths:
               shipper: J&T Express
       responses:
         "200":
-          description: OK. Returns the order with the tracking number as saved.
+          description: OK
           headers:
             X-Request-ID:
               $ref: "#/components/headers/XRequestId"
@@ -2695,7 +2716,7 @@ paths:
                   - type: object
                     properties:
                       data:
-                        $ref: "#/components/schemas/WmsOrderTracking"
+                        $ref: "#/components/schemas/WmsStatusOk"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -2714,12 +2735,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorEnvelope"
               example:
-                data: null
-                meta: null
-                error:
-                  code: order_not_picked
-                  message: "order_not_picked: create a picklist for this order first"
-                request_id: 3fa4c1e0-1234-4a5b-8c6d-c1d2e3f4a5b6
+                code: order_not_picked
+                message: Create a picklist for this order first
   /wms/picklists/ready-to-pick:
     parameters:
       - $ref: "#/components/parameters/JubelioMerchantId"
@@ -2882,18 +2899,18 @@ paths:
 
         Other behavior:
         - An order whose stock is short is set to warehouse status
-          `EMPTY_STOCK`, left out, and listed in `unpicked_orders` with
-          reason `empty_stock`. When stock is short on every order, the call
-          fails with `400` and nothing is created.
-        - `merge_location` `true` (default) makes one picklist for all
-          orders; `false` makes one picklist per location. With `false`, an
+          `EMPTY_STOCK` and left out of the response. When stock is short on
+          every order, the call fails with `400` and nothing is created.
+        - `merge_location` `false` (default, like Jubelio) makes one picklist
+          per location; `true` makes one picklist for all orders. With `false`, an
           order whose location the picker is not assigned to is skipped and
-          listed with reason `picker_not_in_location`.
+          listed in `invalidSO`.
         - Picker: without `picker_id`, the default warehouse user of the
           orders' location picks. Every location of the orders must have a
-          default warehouse user (`default_warehouse_user_not_set`) and they
-          must all be the same employee (`default_warehouse_user_mismatch`);
-          otherwise send `picker_id`. The picker gets a notification in the
+          default warehouse user (`default_warehouse_user_not_set`). With
+          `merge_location` `true` they must all be the same employee
+          (`default_warehouse_user_mismatch`), otherwise send `picker_id`;
+          with `false` the first location's user picks every order. The picker gets a notification in the
           Jubelio warehouse mobile app.
         - As in Jubelio, the orders are acknowledged on their channel, an
           air waybill is requested automatically when the merchant has that
@@ -2901,8 +2918,8 @@ paths:
         - Splitting or deleting a picklist is not available through the API.
 
         Errors (`400`): `validation_error`, `sales_order_not_found`,
-        `picker_not_found`, `picker_not_in_location` (with `merge_location`
-        `true`: the picker is not assigned to every location of the orders),
+        `picker_not_found`, `request_rejected` (with `merge_location` `true`:
+        the picker is not assigned to every location of the orders),
         `default_warehouse_user_not_set`, `default_warehouse_user_mismatch`.
         Errors (`409`): `order_not_ready_to_pick` (an order is not in
         warehouse status `PROCESS`, is canceled, or is already on a
@@ -2922,11 +2939,11 @@ paths:
                 - 120345
                 - 120346
               picker_id: picker1@example.com
-              merge_location: true
+              merge_location: false
               is_completed: false
       responses:
         "201":
-          description: Created. Returns the picklists as stored and the requested orders that were not picked.
+          description: Created. Returns the picklists made (`picks`) and the orders skipped for the picker's location (`invalidSO`).
           headers:
             X-Request-ID:
               $ref: "#/components/headers/XRequestId"
@@ -3079,8 +3096,7 @@ paths:
       description: |
         The order behind a row of `GET /wms/picklists/ready-to-pick` or
         `GET /wms/picklists/finished`: the same fields as
-        `GET /finance/sales-orders/{id}` (phone numbers masked), plus the
-        history of warehouse status changes in `status_logs`. Any sales order
+        `GET /finance/sales-orders/{id}` (phone numbers masked). Any sales order
         of the merchant can be read here, not only orders in picking.
 
         Errors (`404`): `sales_order_not_found`.
@@ -3146,8 +3162,9 @@ paths:
         (`serial_batch_required`): pick them with
         `POST /wms/picklists/{id}/scans`.
 
-        Returns the whole picklist as stored, all orders included, so the app
-        can see whether the picklist is completed.
+        Returns `status` `ok` and `pick` (`picklist_id`, `picklist_no`).
+        Read `GET /wms/picklists/{id}` to see the lines and whether the
+        picklist is completed.
 
         Errors (`400`): `validation_error`, `picklist_line_not_found` (a line
         is not a line of this order on the picklist), `qty_exceeds_ordered`,
@@ -3189,7 +3206,7 @@ paths:
                   qty_picked: 1
       responses:
         "200":
-          description: OK. Returns the picklist as stored.
+          description: OK
           headers:
             X-Request-ID:
               $ref: "#/components/headers/XRequestId"
@@ -3201,7 +3218,7 @@ paths:
                   - type: object
                     properties:
                       data:
-                        $ref: "#/components/schemas/WmsPicklist"
+                        $ref: "#/components/schemas/WmsPicklistPickResult"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -3235,27 +3252,24 @@ paths:
         on the line; a batch number adds 1 to the quantity of that batch on
         the line.
 
-        The unit is taken from a bin of the line's location that holds stock
-        of that serial or batch number: `bin_id` when sent, otherwise the bin
-        holding the most. The other lines of the order keep their stored
+        Bin, like the picking screen: the line keeps the bin it already has;
+        a line without a bin takes `bin_id`; a `bin_id` different from the
+        line's bin is rejected with `line_bin_mismatch`. Tracking, stock and
+        earlier picks of the number are not checked here, like the screen. The other lines of the order keep their stored
         values. When the scan fully picks the last line of the order, the
         order moves to warehouse status `FINISH_PICK` and its invoice is
         created; the picklist is completed when its other orders are fully
         picked too.
 
-        Returns the whole picklist as stored; each item lists its picked
-        serial and batch numbers in `picked_serials`.
+        Returns `status` `ok` and `pick` (`picklist_id`, `picklist_no`).
+        Read `GET /wms/picklists/{id}` to see the picked serial and batch
+        numbers (`picked_serials`) of each line.
 
-        Errors (`400`): `validation_error`, `picklist_line_not_found`,
-        `serial_not_tracked` (the item has no serial numbers),
-        `batch_not_tracked` (the item has no batch numbers),
-        `serial_not_in_stock`, `batch_not_in_stock` (no stock of that number
-        in a bin of the line's location), `bin_not_found` (the bin holds no
-        stock of that number).
+        Errors (`400`): `validation_error`, `picklist_line_not_found`.
         Errors (`404`): `picklist_not_found`.
         Errors (`409`): `picklist_completed`, `line_fully_picked`,
-        `order_canceled`, `serial_already_picked` (the serial number is
-        already picked on a picklist line).
+        `order_canceled`, `line_bin_mismatch` (the line is already on another
+        bin).
         Requires scope `wms.picklist.write`.
       operationId: scanWmsPicklistItem
       security:
@@ -3279,7 +3293,7 @@ paths:
               serial_no: SN-2026-000481
       responses:
         "200":
-          description: OK. Returns the picklist as stored.
+          description: OK
           headers:
             X-Request-ID:
               $ref: "#/components/headers/XRequestId"
@@ -3291,7 +3305,7 @@ paths:
                   - type: object
                     properties:
                       data:
-                        $ref: "#/components/schemas/WmsPicklist"
+                        $ref: "#/components/schemas/WmsPicklistPickResult"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -3301,7 +3315,7 @@ paths:
         "404":
           $ref: "#/components/responses/NotFound"
         "409":
-          description: The picklist is completed (`picklist_completed`), the line is fully picked (`line_fully_picked`), the order is canceled (`order_canceled`) or the serial number is already picked (`serial_already_picked`).
+          description: The picklist is completed (`picklist_completed`), the line is fully picked (`line_fully_picked`), the order is canceled (`order_canceled`) or the line is already on another bin (`line_bin_mismatch`).
           headers:
             X-Request-ID:
               $ref: "#/components/headers/XRequestId"
@@ -3317,16 +3331,16 @@ paths:
         - WMS Picking
       summary: Change Picker of Picklist
       description: |
-        Assigns another employee to pick a picklist that is not completed.
+        Assigns another employee to pick a picklist, completed ones too, like
+        Jubelio.
         An employee assigned to specific locations must be assigned to the
         picklist's location; an employee with no assigned location may pick
         in every location. The new picker gets a notification in the Jubelio
-        warehouse mobile app. Returns the picklist as stored.
+        warehouse mobile app. Returns `status` `ok` and `invalidPick`.
 
         Errors (`400`): `validation_error`, `picker_not_found`,
         `picker_not_in_location`.
         Errors (`404`): `picklist_not_found`.
-        Errors (`409`): `picklist_completed`.
         Requires scope `wms.picklist.write`.
       operationId: changeWmsPicklistPicker
       security:
@@ -3349,7 +3363,7 @@ paths:
               picker_id: picker2@example.com
       responses:
         "200":
-          description: OK. Returns the picklist as stored.
+          description: OK
           headers:
             X-Request-ID:
               $ref: "#/components/headers/XRequestId"
@@ -3361,7 +3375,7 @@ paths:
                   - type: object
                     properties:
                       data:
-                        $ref: "#/components/schemas/WmsPicklist"
+                        $ref: "#/components/schemas/WmsPicklistPickerResult"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -3370,15 +3384,6 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
-        "409":
-          description: The picklist is completed (`picklist_completed`).
-          headers:
-            X-Request-ID:
-              $ref: "#/components/headers/XRequestId"
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorEnvelope"
   /wms/packlists/ready-to-pack:
     parameters:
       - $ref: "#/components/parameters/JubelioMerchantId"
@@ -3540,6 +3545,9 @@ paths:
         from several locations they must all have the same default warehouse
         user (`default_warehouse_user_mismatch`); otherwise send `packer_id`.
 
+        Returns the new packlist: its ids, `total_items` and lines.
+        `tracking_number` is present for some merchants only. Use `GET /wms/packlists/{id}` for the packed totals.
+
         Errors (`400`): `validation_error`, `sales_order_not_found`,
         `packer_not_found`, `default_warehouse_user_not_set`,
         `default_warehouse_user_mismatch`.
@@ -3560,7 +3568,7 @@ paths:
               packer_id: packer1@merchant.co.id
       responses:
         "201":
-          description: Created. Returns the packlist as stored.
+          description: Created. Returns the new packlist.
           headers:
             X-Request-ID:
               $ref: "#/components/headers/XRequestId"
@@ -3572,7 +3580,7 @@ paths:
                   - type: object
                     properties:
                       data:
-                        $ref: "#/components/schemas/WmsPacklist"
+                        $ref: "#/components/schemas/WmsPacklistCreated"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -3663,7 +3671,10 @@ paths:
       summary: Get Packlist
       description: |
         A packlist with its lines (`items`): the ordered and packed quantity
-        of every order line. A packlist belongs to one order.
+        of every order line, with the totals. A packlist belongs to one order.
+        It carries no packlist number, order number, warehouse status or
+        completed date; read the order with `GET /wms/packlists/orders/{id}`
+        or find it in `GET /wms/packlists` / `GET /wms/packlists/finished`.
         Requires scope `wms.packlist.read`.
 
         Errors (`404`): `packlist_not_found`.
@@ -3715,11 +3726,12 @@ paths:
         picklist and invoice are removed and the picked stock is put back.
         Requires scope `wms.packlist.write`.
 
+        Returns `{ status: "ok" }`, also when the order was skipped because
+        its warehouse status changed; check with `GET /wms/packlists/{id}`.
+
         Errors (`404`): `packlist_not_found`.
         Errors (`409`): `packlist_not_deletable` (the order is in another
-        warehouse status, for example already on a manifest or shipped),
-        `packlist_not_deleted` (the packlist was still there after the
-        delete).
+        warehouse status, for example already on a manifest or shipped).
       operationId: deleteWmsPacklist
       security:
         - oauth2:
@@ -3745,7 +3757,7 @@ paths:
                   - type: object
                     properties:
                       data:
-                        $ref: "#/components/schemas/WmsPacklistDeleted"
+                        $ref: "#/components/schemas/WmsStatusOk"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -3755,7 +3767,7 @@ paths:
         "404":
           $ref: "#/components/responses/NotFound"
         "409":
-          description: "The packlist cannot be deleted in its current state. Error codes: `packlist_not_deletable`, `packlist_not_deleted`."
+          description: "The packlist cannot be deleted in its current state. Error code: `packlist_not_deletable`."
           headers:
             X-Request-ID:
               $ref: "#/components/headers/XRequestId"
@@ -3772,8 +3784,7 @@ paths:
       summary: Get Order for Packing
       description: |
         A sales order as the packing screen shows it: the same fields as
-        `GET /finance/sales-orders/{id}`, plus the history of warehouse status
-        changes (`status_logs`). Use it for orders listed by
+        `GET /finance/sales-orders/{id}`. Use it for orders listed by
         `GET /wms/packlists/ready-to-pack` and by
         `GET /wms/packlists/finished`; for an order being packed read the packlist with
         `GET /wms/packlists/{id}`. Phone numbers are masked.
@@ -3831,12 +3842,18 @@ paths:
 
         **Finishing a packlist:** as soon as every line is fully packed
         (through `finish_all` or the last line update), the packlist is
-        completed (`is_completed` is `true`, `completed_date` is set), the
-        order (or its packages) moves to warehouse status `FINISH_PACK` and the
-        change is recorded in the order's status log. The order then appears
-        in `GET /wms/packlists/finished` and in
+        completed, the order (or its packages) moves to warehouse status
+        `FINISH_PACK` and the change is recorded in the order's status log.
+        The order then appears in `GET /wms/packlists/finished` and in
         `GET /wms/shipments/ready-to-ship`. A completed packlist cannot be
         changed. Requires scope `wms.packlist.write`.
+
+        Response: while packing is not done yet only `{ status: "ok" }`.
+        When the call completes the packlist, also the order's shipping
+        fields (`salesorder_id`, `is_label_printed`, `tracking_number`,
+        `store_id`, `source`, `shipper`, `is_cod`, `package_count`) and
+        `is_completed` `true`. Read `GET /wms/packlists/{id}` for the packed
+        quantities.
 
         Errors (`400`): `validation_error`, `packlist_line_not_found`,
         `qty_exceeds_ordered`.
@@ -3872,7 +3889,7 @@ paths:
                   finish_all: true
       responses:
         "200":
-          description: OK. Returns the packlist as stored.
+          description: OK
           headers:
             X-Request-ID:
               $ref: "#/components/headers/XRequestId"
@@ -3884,7 +3901,7 @@ paths:
                   - type: object
                     properties:
                       data:
-                        $ref: "#/components/schemas/WmsPacklist"
+                        $ref: "#/components/schemas/WmsPacklistItemsResult"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -4004,8 +4021,7 @@ paths:
       summary: Get Order for Shipping
       description: |
         A sales order as the shipping manifest screen shows it: the same
-        fields as `GET /finance/sales-orders/{id}`, plus the history of
-        warehouse status changes (`status_logs`). Use it for orders listed by
+        fields as `GET /finance/sales-orders/{id}`. Use it for orders listed by
         `GET /wms/shipments/ready-to-ship`, for example to read the shipping
         address, which the lists do not include. Phone numbers are masked.
         Requires scope `wms.shipment.read`.
@@ -4058,10 +4074,10 @@ paths:
         **Shipping manifest flow**
         1. Packed orders appear in `GET /wms/shipments/ready-to-ship`.
         2. `POST /wms/shipments` puts one or more of them on a new manifest.
-           The courier is resolved from the orders and decides the manifest
-           type (`shipment_type`): `3` instant for Grab and GoSend/GoJek, `2`
-           regular for every other courier. All orders on a manifest share one courier and one
-           location.
+           The courier is resolved from the orders; only regular manifests
+           (`shipment_type` `2`) are made. Instant couriers (Grab, GoSend/GoJek)
+           are booked with "Panggil Driver" in Jubelio, not through the API.
+           All orders on a manifest share one courier and one location.
         3. While the manifest is open (`is_completed` is `false`), add orders
            with `POST /wms/shipments/{id}/orders`, take one off with
            `DELETE /wms/shipments/{id}/orders/{salesorder_id}`, or delete the
@@ -4153,23 +4169,29 @@ paths:
         **Courier, type and location come from the orders**; the app does not
         choose them:
         - The courier of each order is matched to the merchant's courier
-          list. Grab and GoSend/GoJek make an instant manifest
-          (`shipment_type` 3); every other courier makes a regular manifest
-          (`shipment_type` 2).
+          list, and a regular manifest (`shipment_type` 2) is made. Orders
+          with an instant courier (Grab, GoSend/GoJek) are rejected with
+          `instant_courier_not_supported`: book them with "Panggil Driver" in
+          Jubelio.
         - All orders must resolve to the same courier and come from the same
           location, which becomes the manifest location.
         - Orders split into packages are not supported: the manifest takes the
           whole order.
 
         `employee_id` is the employee who hands the parcels to the courier.
-        When it is not sent, the default warehouse user of the manifest
-        location is recorded; the location must have one
+        When it is not sent, the default warehouse user of
+        the manifest location is recorded; the location must have one
         (`default_warehouse_user_not_set`).
+
+        Returns only `shipment_number`, the number of the new manifest, not
+        its id. Find the manifest id (`shipment_header_id`) with
+        `GET /wms/shipments` (search `q` for the number).
 
         Errors (`400`): `validation_error`, `sales_order_not_found`,
         `order_location_mismatch`, `courier_not_resolved` (an order's courier
-        is not on the courier list), `courier_mismatch`, `courier_not_found`,
-        `employee_not_found`, `default_warehouse_user_not_set`.
+        is not on the courier list), `courier_mismatch`,
+        `instant_courier_not_supported`, `employee_not_found`,
+        `default_warehouse_user_not_set`.
         Errors (`409`): `order_not_ready_to_ship`.
       operationId: createWmsShipment
       security:
@@ -4189,7 +4211,7 @@ paths:
               employee_id: dispatcher@merchant.co.id
       responses:
         "201":
-          description: Created. Returns the manifest as stored.
+          description: Created. Returns the manifest number.
           headers:
             X-Request-ID:
               $ref: "#/components/headers/XRequestId"
@@ -4201,7 +4223,7 @@ paths:
                   - type: object
                     properties:
                       data:
-                        $ref: "#/components/schemas/WmsShipment"
+                        $ref: "#/components/schemas/WmsShipmentNumber"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -4228,7 +4250,9 @@ paths:
         A shipping manifest with its orders (`items`). Canceled orders are
         not listed. The same row can appear more than once in `items`.
         Customer addresses are not included; read them with
-        `GET /wms/shipments/orders/{id}`.
+        `GET /wms/shipments/orders/{id}`. `courier_name` is the system
+        courier's name and can differ from the merchant's courier list
+        (`courier_new_id`).
         Requires scope `wms.shipment.read`.
 
         Errors (`404`): `shipment_not_found` (also when the manifest has no
@@ -4274,12 +4298,12 @@ paths:
       description: |
         Deletes an open shipping manifest, the same as deleting it on the
         shipping manifest screen in Jubelio. Its active orders are logged
-        `CANCEL_SHIP` and go back to `GET /wms/shipments/ready-to-ship`. A
-        completed manifest cannot be deleted.
+        `CANCEL_SHIP` and go back to `GET /wms/shipments/ready-to-ship`.
+        Completed manifests can be deleted too, like Jubelio.
+        Returns `{ status: "ok" }` only.
         Requires scope `wms.shipment.write`.
 
         Errors (`404`): `shipment_not_found`.
-        Errors (`409`): `shipment_completed`.
       operationId: deleteWmsShipment
       security:
         - oauth2:
@@ -4305,7 +4329,7 @@ paths:
                   - type: object
                     properties:
                       data:
-                        $ref: "#/components/schemas/WmsShipmentDeleted"
+                        $ref: "#/components/schemas/WmsStatusOk"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -4314,15 +4338,6 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
-        "409":
-          description: "The manifest is already completed. Error code: `shipment_completed`."
-          headers:
-            X-Request-ID:
-              $ref: "#/components/headers/XRequestId"
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorEnvelope"
   /wms/shipments/{id}/orders:
     parameters:
       - $ref: "#/components/parameters/JubelioMerchantId"
@@ -4336,19 +4351,21 @@ paths:
         in Jubelio. Each order is logged `READY_TO_SHIP`. Every order must be
         in Ready to Ship, come from the manifest location, and its courier
         must resolve to the manifest courier (see `POST /wms/shipments`).
-        `employee_id` replaces the employee on the manifest; when it is not
-        sent, the employee already on the manifest is kept, or the default
-        warehouse user of the manifest location when the manifest has none
+        Only open regular manifests (`shipment_type` 2) take orders
+        (`shipment_not_regular`). `employee_id` replaces the employee on the
+        manifest; when it is not sent, the default warehouse user of the manifest location is used
         (`default_warehouse_user_not_set`).
         Requires scope `wms.shipment.write`.
+
+        Returns `shipment_number`. A `200` does not guarantee every order was
+        added; check with `GET /wms/shipments/{id}`.
 
         Errors (`400`): `validation_error`, `sales_order_not_found`,
         `order_location_mismatch`, `courier_mismatch`, `employee_not_found`,
         `default_warehouse_user_not_set`.
         Errors (`404`): `shipment_not_found`.
-        Errors (`409`): `shipment_completed`, `order_not_ready_to_ship`,
-        `orders_not_added` (the orders were not stored on the manifest; try
-        again).
+        Errors (`409`): `shipment_completed`, `shipment_not_regular`,
+        `order_not_ready_to_ship`.
       operationId: addWmsShipmentOrders
       security:
         - oauth2:
@@ -4371,7 +4388,7 @@ paths:
                 - 58220
       responses:
         "200":
-          description: OK. Returns the manifest as stored.
+          description: OK. Returns the manifest number.
           headers:
             X-Request-ID:
               $ref: "#/components/headers/XRequestId"
@@ -4383,7 +4400,7 @@ paths:
                   - type: object
                     properties:
                       data:
-                        $ref: "#/components/schemas/WmsShipment"
+                        $ref: "#/components/schemas/WmsShipmentNumber"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -4393,7 +4410,7 @@ paths:
         "404":
           $ref: "#/components/responses/NotFound"
         "409":
-          description: "The orders cannot be added. Error codes: `shipment_completed`, `order_not_ready_to_ship`, `orders_not_added`."
+          description: "The orders cannot be added. Error codes: `shipment_completed`, `shipment_not_regular`, `order_not_ready_to_ship`."
           headers:
             X-Request-ID:
               $ref: "#/components/headers/XRequestId"
@@ -4415,6 +4432,8 @@ paths:
         orders on the manifest are dropped at the same time. The last active
         order cannot be removed: delete the manifest with
         `DELETE /wms/shipments/{id}` instead.
+        Returns `id`, the manifest id. On a locked manifest nothing is saved
+        but `status` `ok` and `id` are still returned.
         Requires scope `wms.shipment.write`.
 
         Errors (`404`): `shipment_not_found`, `order_not_in_shipment`.
@@ -4438,7 +4457,7 @@ paths:
           description: ID of the sales order to take off the manifest. See `items` in `GET /wms/shipments/{id}`.
       responses:
         "200":
-          description: OK. Returns the manifest as stored.
+          description: OK. Returns the manifest id.
           headers:
             X-Request-ID:
               $ref: "#/components/headers/XRequestId"
@@ -4450,7 +4469,7 @@ paths:
                   - type: object
                     properties:
                       data:
-                        $ref: "#/components/schemas/WmsShipment"
+                        $ref: "#/components/schemas/WmsShipmentOrderRemoved"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -4476,10 +4495,9 @@ paths:
         - WMS Shipments
       summary: Print Shipping Manifest
       description: |
-        The shipping manifest as a PDF (proof of handover to the courier), the
-        same document as printing the manifest in Jubelio. The file is
-        returned base64 encoded inside `data`. Printing does not change the
-        manifest. Requires scope `wms.shipment.write`.
+        The URL and title of the shipping manifest document (proof of
+        handover to the courier), the same document as printing the manifest
+        in Jubelio. Printing does not change the manifest. Requires scope `wms.shipment.write`.
 
         Errors (`404`): `shipment_not_found`.
       operationId: printWmsShipment
@@ -4507,7 +4525,7 @@ paths:
                   - type: object
                     properties:
                       data:
-                        $ref: "#/components/schemas/WmsShipmentPrint"
+                        $ref: "#/components/schemas/WmsReport"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -4516,8 +4534,6 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
-        "503":
-          $ref: "#/components/responses/ReportUnavailable"
   /wms/inbound/purchase-orders:
     parameters:
       - $ref: "#/components/parameters/JubelioMerchantId"
@@ -4671,18 +4687,18 @@ paths:
         scope `wms.purchase_order.write`.
 
         - Supplier, location and tax mode come from the purchase order. Each
-          line copies price, discount percentage, tax, unit and description
-          from its order line. The account is the item's inventory account for
+          line copies price, tax and unit from its order line; the
+          description is the item name and the discount percentage is the
+          order line's discount amount over its price x qty, like Jubelio. The account is the item's inventory account for
           stock items, purchase account otherwise.
         - Line amounts, tax and totals are calculated by Jubelio:
           `grand_total` = amount before tax + tax.
-        - Payment cannot be recorded. The due date follows the supplier's
-          payment term.
-        - `qty` of a line cannot exceed what is left to receive on that order
-          line: its ordered qty minus the qty of the bill lines already made
-          from it.
-        - Serial numbers or batches, when sent, must add up to the line `qty`.
-          When none are sent, Jubelio generates them for items that track them.
+        - Payment cannot be recorded. The payment term is the purchase
+          order's, and the due date is the transaction date plus that term.
+        - `qty` may be more than what is left to receive on the order line,
+          like Jubelio.
+        - Serial numbers or batches, when sent, must not add up to more than
+          the line `qty`. When none are sent, Jubelio generates them for items that track them.
         - `auto_placement: false` only receives: the bill then appears in
           `GET /wms/inbound/item-receives` to be put away with `POST /wms/inbound/item-putaway`.
           `auto_placement: true` also puts the received stock away to its bins,
@@ -4692,11 +4708,14 @@ paths:
           `default_warehouse_user_not_set`.
 
         Errors (`400`): `validation_error`, `purchase_order_line_not_found`,
-        `qty_exceeds_remaining`, `item_not_found`, `serial_not_tracked`,
+        `item_not_found`, `serial_not_tracked`,
         `serial_qty_mismatch`, `batch_not_tracked`, `batch_qty_mismatch`,
         `default_warehouse_user_not_set`, `request_rejected` (rejected by a
         bill rule in Jubelio). Errors (`404`): `purchase_order_not_found`.
         Errors (`409`): `purchase_order_closed`.
+
+        Returns `status` `ok` and `id`, the `bill_id` of the new bill. Read
+        it with `GET /wms/inbound/item-receives/bills/{id}`.
       operationId: receiveWmsPurchaseOrder
       security:
         - oauth2:
@@ -4730,7 +4749,7 @@ paths:
                       qty: 4
       responses:
         "201":
-          description: Created. Returns the bill as stored, with `purchaseorder_id` and `purchaseorder_detail_id` per line.
+          description: Created. Returns the id of the new bill (`bill_id`).
           headers:
             X-Request-ID:
               $ref: "#/components/headers/XRequestId"
@@ -4742,7 +4761,7 @@ paths:
                   - type: object
                     properties:
                       data:
-                        $ref: "#/components/schemas/Bill"
+                        $ref: "#/components/schemas/WmsStatusOkId"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -4932,6 +4951,10 @@ paths:
         `qty_exceeds_remaining`, `default_warehouse_user_not_set`,
         `request_rejected`. Errors (`404`): `transfer_not_found`.
         Errors (`409`): `transfer_not_in_transit`.
+
+        Returns `status` `ok` and `id`, the `item_transfer_id` of the new
+        incoming transfer. Read it with
+        `GET /wms/inbound/item-receives/transfers/{id}`.
       operationId: receiveWmsTransfer
       security:
         - oauth2:
@@ -4960,7 +4983,7 @@ paths:
                   qty_in_base: 2
       responses:
         "201":
-          description: Created. Returns the incoming transfer as stored.
+          description: Created. Returns the id of the new incoming transfer (`item_transfer_id`).
           headers:
             X-Request-ID:
               $ref: "#/components/headers/XRequestId"
@@ -4972,7 +4995,7 @@ paths:
                   - type: object
                     properties:
                       data:
-                        $ref: "#/components/schemas/WmsIncomingTransfer"
+                        $ref: "#/components/schemas/WmsStatusOkId"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -5253,9 +5276,9 @@ paths:
         - WMS Inbound
       summary: Print Item Barcodes of Received Bill
       description: |
-        Prints the item barcode labels of a received bill as a PDF, one label
-        per received unit, like printing barcodes after receiving goods in
-        Jubelio. The file is returned inside `data`. Read only. Consignment
+        The URL and title of the item barcode labels document of a received
+        bill, one label per received unit, like printing barcodes after
+        receiving goods in Jubelio. Read only. Consignment
         bills cannot be printed here.
 
         Requires scope `wms.item_receive.write`.
@@ -5286,15 +5309,13 @@ paths:
                   - type: object
                     properties:
                       data:
-                        $ref: "#/components/schemas/WmsInboundBarcodes"
+                        $ref: "#/components/schemas/WmsReport"
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
-        "503":
-          $ref: "#/components/responses/ReportUnavailable"
   /wms/inbound/item-receives/transfers/{id}:
     parameters:
       - $ref: "#/components/parameters/JubelioMerchantId"
@@ -5354,17 +5375,17 @@ paths:
         - WMS Inbound
       summary: Find Invoices of Order to Return
       description: |
-        Looks up a sales order by its number and returns its invoices, each
-        with its lines (`items`) and the qty already returned per line
-        (`qty_returned`; what can still be returned is `qty_in_base` minus
-        `qty_returned`). Use `invoice_id` and `invoice_detail_id` from here to
-        receive returned goods with `POST /wms/inbound/item-receives/sales-returns`. An
-        order can have more than one invoice. Not paged.
+        Looks up a sales order by its number and returns its invoice lines,
+        one row per invoice line (an order can have more than one invoice).
+        Use `invoice_id` and `invoice_detail_id` from here to receive returned
+        goods with `POST /wms/inbound/item-receives/sales-returns`. The rows
+        carry no item code, item name, unit or returned qty; read the invoice
+        with `GET /finance/invoices/{id}` for those. Not paged.
+
+        An unknown order number, or an order without an invoice, gives an
+        empty list.
 
         Requires scope `wms.item_receive.read`.
-
-        Errors (`404`): `sales_order_not_found` (no order with this number),
-        `invoice_not_found` (the order has no invoice yet).
       operationId: findWmsSalesReturnSource
       security:
         - oauth2:
@@ -5392,7 +5413,7 @@ paths:
                   - type: object
                     properties:
                       data:
-                        description: Invoices of the order, each with its lines.
+                        description: Invoice lines of the order, one row per line. Empty when the order is unknown or has no invoice.
                         type: array
                         items:
                           $ref: "#/components/schemas/WmsSalesReturnSource"
@@ -5402,8 +5423,6 @@ paths:
           $ref: "#/components/responses/Unauthorized"
         "403":
           $ref: "#/components/responses/Forbidden"
-        "404":
-          $ref: "#/components/responses/NotFound"
   /wms/inbound/item-receives/sales-returns:
     parameters:
       - $ref: "#/components/parameters/JubelioMerchantId"
@@ -5444,6 +5463,8 @@ paths:
         `return_total_negative`, `default_warehouse_user_not_set`,
         `request_rejected` (rejected by a return rule in Jubelio, e.g.
         serial/batch number checks).
+        Returns only `id`. Read the sales return with
+        `GET /wms/inbound/item-receives/sales-returns/{id}`.
       operationId: receiveWmsSalesReturn
       security:
         - oauth2:
@@ -5477,7 +5498,7 @@ paths:
                       tax_id: 1
       responses:
         "201":
-          description: Created. Returns the sales return as stored.
+          description: Created. Returns the id of the new sales return.
           headers:
             X-Request-ID:
               $ref: "#/components/headers/XRequestId"
@@ -5489,7 +5510,7 @@ paths:
                   - type: object
                     properties:
                       data:
-                        $ref: "#/components/schemas/SalesReturn"
+                        $ref: "#/components/schemas/CreatedId"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -5643,16 +5664,16 @@ paths:
            received incoming transfer, or sales return). See `GET /wms/inbound/item-receives`.
         2. Create a putaway for those documents (this endpoint).
            - `auto: false` (default, manual): the putaway is created and
-             assigned to `doing_by`. Nothing is in a bin yet (`status`
-             `not_started`).
+             assigned to `doing_by`. Nothing is in a bin yet.
            - `auto: true` (automatic): the putaway is created and every
-             item is placed in bins right away (`status` `completed`). It
-             has no assigned employee (`doing_by` is not accepted), the same
-             as an automatic putaway made in Jubelio.
+             item is placed in bins right away. It has no assigned employee
+             (`doing_by` is not accepted), the same as an automatic putaway
+             made in Jubelio.
         3. For a manual putaway, put the items in bins one by one with
            `POST /wms/inbound/item-putaway/{id}/items`, or place everything left
            automatically with `POST /wms/inbound/item-putaway/{id}/finish`.
-        4. The putaway is `completed` once nothing is left in `to_place`.
+        4. The putaway is completed once everything is placed (`percentage`
+           100 in `GET /wms/inbound/item-putaway`).
 
         **Default warehouse user:** the putaway is recorded as made by the
         default warehouse user of `location_id`, so the location must have
@@ -5667,9 +5688,13 @@ paths:
         employee), `assignee_not_in_location` (`doing_by` is not assigned to
         `location_id`), `default_warehouse_user_not_set`.
         Errors (`409`): `source_already_put_away` (a document is already in a
-        putaway), `putaway_not_created` (`doing_by` is not assigned to the
-        location).
+        putaway).
         Requires scope `wms.putaway.write`.
+
+        Returns `status` `success`, `putawayId`, `putawayNo` and
+        `locationFailed`. When `doing_by` is not assigned to the location no
+        putaway is made: `putawayId` is absent and `locationFailed` holds the
+        location name.
       operationId: createWmsPutaway
       security:
         - oauth2:
@@ -5699,7 +5724,7 @@ paths:
                   auto: true
       responses:
         "201":
-          description: Created. Returns the putaway as stored.
+          description: Created. Returns the id and number of the new putaway.
           headers:
             X-Request-ID:
               $ref: "#/components/headers/XRequestId"
@@ -5711,7 +5736,7 @@ paths:
                   - type: object
                     properties:
                       data:
-                        $ref: "#/components/schemas/WmsPutaway"
+                        $ref: "#/components/schemas/WmsPutawayCreated"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -5721,7 +5746,7 @@ paths:
         "409":
           description: |
             The putaway cannot be created.
-            Error codes: `source_already_put_away`, `putaway_not_created`.
+            Error code: `source_already_put_away`.
           headers:
             X-Request-ID:
               $ref: "#/components/headers/XRequestId"
@@ -5730,12 +5755,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorEnvelope"
               example:
-                data: null
-                meta: null
-                error:
-                  code: source_already_put_away
-                  message: "source_already_put_away: bill_id 13693 is already in a putaway"
-                request_id: 3fa4c1e0-1234-4a5b-8c6d-c1d2e3f4a5b6
+                code: source_already_put_away
+                message: bill_id 13693 is already in a putaway
   /wms/inbound/item-putaway/{id}:
     parameters:
       - $ref: "#/components/parameters/JubelioMerchantId"
@@ -5744,9 +5765,12 @@ paths:
         - WMS Putaway
       summary: Get Putaway
       description: |
-        A putaway with the received documents it covers, the items still
-        waiting for a bin (`to_place`) and what is already in a bin
-        (`placed`).
+        What is already placed in bins for a putaway: one row per placement,
+        newest first. An empty list when nothing is placed yet. The putaway
+        itself (number, location, assignee, progress) and what is still
+        waiting for a bin are not in this response; read the putaway row in
+        `GET /wms/inbound/item-putaway` for its progress.
+
         Errors (`404`): `putaway_not_found`.
         Requires scope `wms.putaway.read`.
       operationId: getWmsPutaway
@@ -5774,7 +5798,10 @@ paths:
                   - type: object
                     properties:
                       data:
-                        $ref: "#/components/schemas/WmsPutaway"
+                        description: Placements of the putaway, newest first.
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/WmsPutawayPlacement"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -5798,8 +5825,8 @@ paths:
         over several bins with several calls. Placements cannot be changed
         or deleted through the API.
 
-        `item_id` must still be in `to_place` of the putaway and
-        `qty_in_base` must not exceed its `available_qty`. For items that track serial or batch
+        `item_id` must still have quantity waiting for a bin in the putaway
+        and `qty_in_base` must not exceed what is left of it. For items that track serial or batch
         numbers, send `serial_no` or `batch_no` (required when the merchant
         requires them).
 
@@ -5809,6 +5836,9 @@ paths:
         Errors (`404`): `putaway_not_found`.
         Errors (`409`): `item_not_to_place`, `qty_exceeds_remaining`.
         Requires scope `wms.putaway.write`.
+
+        Returns `putaway_detail_id`, the id of the new placement. See
+        `GET /wms/inbound/item-putaway/{id}`.
       operationId: placeWmsPutawayItem
       security:
         - oauth2:
@@ -5831,10 +5861,9 @@ paths:
               qty_in_base: 5
               bin_id: 31
               batch_no: B-2026-11
-              expired_date: 2027-11-30T00:00:00+07:00
       responses:
         "200":
-          description: OK. Returns the putaway after the placement.
+          description: OK. Returns the id of the new placement.
           headers:
             X-Request-ID:
               $ref: "#/components/headers/XRequestId"
@@ -5846,7 +5875,13 @@ paths:
                   - type: object
                     properties:
                       data:
-                        $ref: "#/components/schemas/WmsPutaway"
+                        type: object
+                        required:
+                          - putaway_detail_id
+                        properties:
+                          putaway_detail_id:
+                            type: integer
+                            description: ID of the new placement, the same as `putaway_detail_id` in `GET /wms/inbound/item-putaway/{id}`.
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -5868,12 +5903,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorEnvelope"
               example:
-                data: null
-                meta: null
-                error:
-                  code: qty_exceeds_remaining
-                  message: "qty_exceeds_remaining: only 3 left to place"
-                request_id: 3fa4c1e0-1234-4a5b-8c6d-c1d2e3f4a5b6
+                code: qty_exceeds_remaining
+                message: Only 3 left to place
   /wms/inbound/item-putaway/{id}/finish:
     parameters:
       - $ref: "#/components/parameters/JubelioMerchantId"
@@ -5882,13 +5913,15 @@ paths:
         - WMS Putaway
       summary: Finish Putaway
       description: |
-        Places everything still in `to_place` automatically, the same as
+        Places everything still waiting for a bin automatically, the same as
         finishing a putaway in the warehouse menu of Jubelio. Items already
         placed stay where they are. No request body.
 
+        Returns `status` `success` with the counts `err_count`,
+        `success_count` and `len`. `status` is `success` even when placement
+        fails; check `err_count`.
+
         Errors (`404`): `putaway_not_found`.
-        Errors (`409`): `putaway_finish_failed` (the remaining items could
-        not be placed).
         Requires scope `wms.putaway.write`.
       operationId: finishWmsPutaway
       security:
@@ -5903,7 +5936,7 @@ paths:
           description: ID of the putaway (`putaway_id`). See `GET /wms/inbound/item-putaway`.
       responses:
         "200":
-          description: OK. Returns the putaway after finishing.
+          description: OK. Returns the counts of the placement.
           headers:
             X-Request-ID:
               $ref: "#/components/headers/XRequestId"
@@ -5915,7 +5948,7 @@ paths:
                   - type: object
                     properties:
                       data:
-                        $ref: "#/components/schemas/WmsPutaway"
+                        $ref: "#/components/schemas/WmsPutawayFinished"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -5924,24 +5957,6 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
-        "409":
-          description: |
-            The remaining items could not be placed.
-            Error code: `putaway_finish_failed`.
-          headers:
-            X-Request-ID:
-              $ref: "#/components/headers/XRequestId"
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorEnvelope"
-              example:
-                data: null
-                meta: null
-                error:
-                  code: putaway_finish_failed
-                  message: "putaway_finish_failed: the remaining items could not be placed"
-                request_id: 3fa4c1e0-1234-4a5b-8c6d-c1d2e3f4a5b6
   /wms/outbound/purchase-returns:
     parameters:
       - $ref: "#/components/parameters/JubelioMerchantId"
@@ -6063,6 +6078,8 @@ paths:
         `request_rejected` (rejected by a return rule in Jubelio, e.g.
         serial/batch number checks).
         Requires scope `wms.purchase_return.write`.
+        Returns only `id`. Read the purchase return with
+        `GET /wms/outbound/purchase-returns/{id}`.
       operationId: createWmsPurchaseReturn
       security:
         - oauth2:
@@ -6096,7 +6113,7 @@ paths:
                       tax_id: -2
       responses:
         "201":
-          description: Created. Returns the purchase return as stored.
+          description: Created. Returns the id of the new purchase return.
           headers:
             X-Request-ID:
               $ref: "#/components/headers/XRequestId"
@@ -6108,7 +6125,7 @@ paths:
                   - type: object
                     properties:
                       data:
-                        $ref: "#/components/schemas/PurchaseReturn"
+                        $ref: "#/components/schemas/CreatedId"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -6432,7 +6449,7 @@ paths:
       parameters:
         - name: q
           in: query
-          description: Search the transfer number and the item code and name.
+          description: Search the transfer number and the item code.
           schema:
             type: string
         - name: source_location_id
@@ -6591,6 +6608,9 @@ paths:
         location), `request_rejected` (rejected by a transfer rule in
         Jubelio, e.g. negative stock).
         Requires scope `wms.transfer_out.write`.
+
+        Returns `status` `ok` and `id`, the `item_transfer_id` of the new
+        transfer out. Read it with `GET /wms/outbound/transfers-out/{id}`.
       operationId: createWmsTransferOut
       security:
         - oauth2:
@@ -6615,7 +6635,7 @@ paths:
                   serial_no: SN-0001
       responses:
         "201":
-          description: Created. Returns the transfer out as stored.
+          description: Created. Returns the id of the new transfer out (`item_transfer_id`).
           headers:
             X-Request-ID:
               $ref: "#/components/headers/XRequestId"
@@ -6627,7 +6647,7 @@ paths:
                   - type: object
                     properties:
                       data:
-                        $ref: "#/components/schemas/WmsTransferOut"
+                        $ref: "#/components/schemas/WmsStatusOkId"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -6690,8 +6710,8 @@ paths:
         - WMS Outbound
       summary: Print Delivery Note of Transfer Out
       description: |
-        Returns the delivery note of the transfer out as a file and marks
-        the transfer printed. No request body.
+        Marks the transfer out printed, or returns the URL of its delivery
+        note when it is already printed. No request body.
 
         - First print (`is_printed` was `false`): the transfer is marked
           printed and is in transit (listed in `GET /wms/outbound/transfers-out/in-transit`).
@@ -6699,14 +6719,12 @@ paths:
           `GET /wms/inbound/transfers`). The stock
           of the items is synced and the stock at the source location is
           checked: a transfer that would make it negative is rejected with
-          `request_rejected`.
-        - Reprint (`is_printed` was already `true`): only the delivery note
-          is returned; nothing changes.
+          `request_rejected`. Returns only `item_transfer_id` and
+          `source_location_id`, no URL.
+        - Reprint (`is_printed` was already `true`): nothing changes. Returns
+          `status` `ok` with the delivery note `url` and `title`.
 
-        When the delivery note cannot be generated right now, the call still
-        succeeds: the transfer stays marked printed (in transit) and
-        `report_status` is `unavailable` with the file fields `null`. Call
-        again later to get the file.
+        The first print returns no URL; call again to get it.
 
         Errors (`400`): `request_rejected` (rejected by a transfer rule in
         Jubelio, e.g. negative stock).
@@ -6725,7 +6743,7 @@ paths:
           description: ID of the transfer out (`item_transfer_id`). See `GET /wms/outbound/transfers-out/open`, `/in-transit` and `/finished`.
       responses:
         "200":
-          description: OK. Returns the delivery note and the printed flag of the transfer.
+          description: OK. First print returns the transfer ids; a reprint returns the delivery note.
           headers:
             X-Request-ID:
               $ref: "#/components/headers/XRequestId"
@@ -6861,6 +6879,8 @@ paths:
         `store_not_found`, `store_channel_mismatch`, `cod_not_allowed`,
         `invoice_total_negative`, `request_rejected` (rejected by an
         invoice rule in Jubelio, e.g. stock or serial/batch number checks).
+        Returns only `id`. Read the invoice with
+        `GET /finance/invoices/{id}`.
       operationId: createInvoice
       security:
         - oauth2:
@@ -6891,7 +6911,7 @@ paths:
                   price: 120000
       responses:
         "201":
-          description: Created. Returns the invoice as stored.
+          description: Created. Returns the id of the new invoice.
           headers:
             X-Request-ID:
               $ref: "#/components/headers/XRequestId"
@@ -6903,13 +6923,77 @@ paths:
                   - type: object
                     properties:
                       data:
-                        $ref: "#/components/schemas/Invoice"
+                        $ref: "#/components/schemas/CreatedId"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
           $ref: "#/components/responses/Forbidden"
+  /finance/invoices/from-salesorder:
+    parameters:
+      - $ref: "#/components/parameters/JubelioMerchantId"
+    post:
+      tags:
+        - Finance
+      summary: Create Invoice From Sales Order
+      description: |
+        Creates the sales invoice of a sales order, the same way as printing
+        the invoice of an order in Jubelio. Lines, prices, discounts, taxes,
+        fees and additional costs are copied from the order, and cost of goods
+        sold uses the items' average cost.
+
+        Jubelio also turns payments recorded on the order at checkout (POS,
+        webstore, internal orders) into customer payments for the new invoice,
+        and sends the order webhook with status `INVOICED`.
+
+        An order can be invoiced once. An order with any line already on an
+        invoice is rejected; read that invoice with
+        `GET /finance/invoices/{id}` instead.
+
+        Errors (`400`): `validation_error`, `sales_order_already_invoiced`,
+        `sales_order_canceled`, `order_being_picked` (packages of the order
+        are still being picked in the warehouse), `order_has_canceled_items`
+        (a marketplace order with cancelled items; remove them in Jubelio
+        first), `request_rejected`. `404`: `sales_order_not_found`. `403`
+        also when the order date is in a locked accounting period.
+        Returns only `id`. Read the invoice with
+        `GET /finance/invoices/{id}`.
+      operationId: createInvoiceFromSalesOrder
+      security:
+        - oauth2:
+            - finance.invoice.create
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InvoiceFromSalesOrder"
+            example:
+              salesorder_id: 398295
+      responses:
+        "201":
+          description: Created. Returns the id of the new invoice.
+          headers:
+            X-Request-ID:
+              $ref: "#/components/headers/XRequestId"
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/CreatedId"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
   /finance/invoices/{id}:
     parameters:
       - $ref: "#/components/parameters/JubelioMerchantId"
@@ -7112,6 +7196,8 @@ paths:
         `return_add_costs_disabled`,
         `return_fees_disabled`, `return_total_negative`, `request_rejected`
         (rejected by a return rule in Jubelio, e.g. serial/batch number checks).
+        Returns only `id`. Read the sales return with
+        `GET /finance/sales-returns/{id}`.
       operationId: createSalesReturn
       security:
         - oauth2:
@@ -7144,7 +7230,7 @@ paths:
                       tax_id: 1
       responses:
         "201":
-          description: Created. Returns the sales return as stored.
+          description: Created. Returns the id of the new sales return.
           headers:
             X-Request-ID:
               $ref: "#/components/headers/XRequestId"
@@ -7156,7 +7242,7 @@ paths:
                   - type: object
                     properties:
                       data:
-                        $ref: "#/components/schemas/SalesReturn"
+                        $ref: "#/components/schemas/CreatedId"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -7309,6 +7395,8 @@ paths:
         `add_cost_setting_not_found`, `serial_not_tracked`,
         `serial_qty_mismatch`, `batch_not_tracked`, `batch_qty_mismatch`,
         `request_rejected` (rejected by a bill rule in Jubelio).
+        Returns only `id`. Read the bill with
+        `GET /finance/bills/{id}`.
       operationId: createBill
       security:
         - oauth2:
@@ -7341,7 +7429,7 @@ paths:
                       qty: 4
       responses:
         "201":
-          description: Created. Returns the bill as stored.
+          description: Created. Returns the id of the new bill.
           headers:
             X-Request-ID:
               $ref: "#/components/headers/XRequestId"
@@ -7353,7 +7441,7 @@ paths:
                   - type: object
                     properties:
                       data:
-                        $ref: "#/components/schemas/Bill"
+                        $ref: "#/components/schemas/CreatedId"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -7503,6 +7591,8 @@ paths:
         `return_add_costs_disabled`, `add_cost_exceeds_bill`,
         `request_rejected` (rejected by a return rule in Jubelio, e.g.
         serial/batch number checks).
+        Returns only `id`. Read the purchase return with
+        `GET /finance/purchase-returns/{id}`.
       operationId: createPurchaseReturn
       security:
         - oauth2:
@@ -7535,7 +7625,7 @@ paths:
                       tax_id: -2
       responses:
         "201":
-          description: Created. Returns the purchase return as stored.
+          description: Created. Returns the id of the new purchase return.
           headers:
             X-Request-ID:
               $ref: "#/components/headers/XRequestId"
@@ -7547,7 +7637,7 @@ paths:
                   - type: object
                     properties:
                       data:
-                        $ref: "#/components/schemas/PurchaseReturn"
+                        $ref: "#/components/schemas/CreatedId"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -7702,6 +7792,12 @@ paths:
         `downpayment_exceeds_available`, `amount_required`,
         `adjustment_exceeds_amount`, `cheque_number_duplicate`,
         `request_rejected` (rejected by a payment rule in Jubelio).
+        Returns only `id`. Read the payment with
+        `GET /finance/customer-payments/{id}`.
+
+        If another payment takes the same cheque number while this one is
+        being saved, the answer is `201` without `id` and no payment is
+        created. Treat a missing `id` as `cheque_number_duplicate`.
       operationId: createCustomerPayment
       security:
         - oauth2:
@@ -7739,7 +7835,7 @@ paths:
                           description: Bank fee
       responses:
         "201":
-          description: Created. Returns the payment as stored.
+          description: Created. Returns the id of the new payment.
           headers:
             X-Request-ID:
               $ref: "#/components/headers/XRequestId"
@@ -7751,7 +7847,7 @@ paths:
                   - type: object
                     properties:
                       data:
-                        $ref: "#/components/schemas/CustomerPayment"
+                        $ref: "#/components/schemas/PaymentCreated"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -7904,6 +8000,12 @@ paths:
         `amount_required`, `adjustment_exceeds_amount`,
         `cheque_number_duplicate`, `request_rejected` (rejected by a payment
         rule in Jubelio).
+        Returns only `id`. Read the payment with
+        `GET /finance/supplier-payments/{id}`.
+
+        If another payment takes the same cheque number while this one is
+        being saved, the answer is `201` without `id` and no payment is
+        created. Treat a missing `id` as `cheque_number_duplicate`.
       operationId: createSupplierPayment
       security:
         - oauth2:
@@ -7941,7 +8043,7 @@ paths:
                           description: Bank fee
       responses:
         "201":
-          description: Created. Returns the payment as stored.
+          description: Created. Returns the id of the new payment.
           headers:
             X-Request-ID:
               $ref: "#/components/headers/XRequestId"
@@ -7953,7 +8055,7 @@ paths:
                   - type: object
                     properties:
                       data:
-                        $ref: "#/components/schemas/SupplierPayment"
+                        $ref: "#/components/schemas/PaymentCreated"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -8094,6 +8196,8 @@ paths:
         Errors (`400`): `validation_error`, `contact_not_found`,
         `cashbank_account_not_found`, `account_not_found`, `tag_not_found`,
         `request_rejected` (rejected by a rule in Jubelio).
+        Returns only `id`. Read the transaction with
+        `GET /finance/cash-bank-transactions/{id}`.
       operationId: createCashBankTransaction
       security:
         - oauth2:
@@ -8132,7 +8236,7 @@ paths:
                       amount: 125000
       responses:
         "201":
-          description: Created. Returns the transaction as stored.
+          description: Created. Returns the id of the new transaction.
           headers:
             X-Request-ID:
               $ref: "#/components/headers/XRequestId"
@@ -8144,7 +8248,7 @@ paths:
                   - type: object
                     properties:
                       data:
-                        $ref: "#/components/schemas/CashBankTransaction"
+                        $ref: "#/components/schemas/CreatedId"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -8498,6 +8602,8 @@ paths:
         `tax_not_found`, `promotion_not_found`, `add_cost_setting_not_found`,
         `salesmen_not_found`, `courier_not_found`, `region_not_found`,
         `order_total_negative`, `request_rejected`.
+        Returns only `id`. Read the order with
+        `GET /finance/sales-orders/{id}`.
       operationId: createSalesOrder
       security:
         - oauth2:
@@ -8543,7 +8649,7 @@ paths:
                       tax_id: -2
       responses:
         "201":
-          description: Created. Returns the order as stored.
+          description: Created. Returns the id of the new order.
           headers:
             X-Request-ID:
               $ref: "#/components/headers/XRequestId"
@@ -8555,7 +8661,7 @@ paths:
                   - type: object
                     properties:
                       data:
-                        $ref: "#/components/schemas/SalesOrder"
+                        $ref: "#/components/schemas/CreatedId"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -8754,6 +8860,8 @@ paths:
         Errors (`400`): `validation_error`, `supplier_not_found`,
         `location_not_found`, `item_not_found`, `item_not_purchasable`,
         `tax_not_found`, `order_total_zero`, `request_rejected`.
+        Returns only `id`. Read the order with
+        `GET /finance/purchase-orders/{id}`.
       operationId: createPurchaseOrder
       security:
         - oauth2:
@@ -8782,7 +8890,7 @@ paths:
                       price: 5000
       responses:
         "201":
-          description: Created. Returns the order as stored.
+          description: Created. Returns the id of the new order.
           headers:
             X-Request-ID:
               $ref: "#/components/headers/XRequestId"
@@ -8794,7 +8902,7 @@ paths:
                   - type: object
                     properties:
                       data:
-                        $ref: "#/components/schemas/PurchaseOrder"
+                        $ref: "#/components/schemas/CreatedId"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -9232,6 +9340,8 @@ paths:
 
         Errors (`400`): `journal_not_balanced`, `journal_line_invalid`,
         `account_not_found`, `validation_error`.
+        Returns only `id`. Read the journal with
+        `GET /finance/journals/{id}`.
       operationId: createJournal
       security:
         - oauth2:
@@ -9254,7 +9364,7 @@ paths:
                   credit: 15000
       responses:
         "201":
-          description: Created. Returns the journal as stored.
+          description: Created. Returns the id of the new journal.
           headers:
             X-Request-ID:
               $ref: "#/components/headers/XRequestId"
@@ -9266,7 +9376,7 @@ paths:
                   - type: object
                     properties:
                       data:
-                        $ref: "#/components/schemas/Journal"
+                        $ref: "#/components/schemas/CreatedId"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -9496,7 +9606,7 @@ components:
         gateway request, together with the `Jubelio-Merchant-Id` header naming the
         merchant the token was issued for. A token only authorizes the scopes
         the merchant approved at install; a call outside those scopes gets
-        `403` with `error.code: endpoint_not_authorized`.
+        `403` with `code: endpoint_not_authorized`.
       flows:
         authorizationCode:
           authorizationUrl: https://app-store.jubelio.com
@@ -9644,12 +9754,8 @@ components:
           schema:
             $ref: "#/components/schemas/ErrorEnvelope"
           example:
-            data: null
-            meta: null
-            error:
-              code: bad_request
-              message: grant_type is required
-            request_id: 3fa4c1e0-1234-4a5b-8c6d-c1d2e3f4a5b6
+            code: missing_merchant
+            message: missing_merchant
     Unauthorized:
       description: |
         The access token is missing, malformed, expired, or has been
@@ -9663,12 +9769,8 @@ components:
           schema:
             $ref: "#/components/schemas/ErrorEnvelope"
           example:
-            data: null
-            meta: null
-            error:
-              code: unauthorized
-              message: token_expired
-            request_id: 3fa4c1e0-1234-4a5b-8c6d-c1d2e3f4a5b6
+            code: invalid_token
+            message: invalid_token
     NotFound:
       description: The requested resource does not exist.
       headers:
@@ -9679,29 +9781,8 @@ components:
           schema:
             $ref: "#/components/schemas/ErrorEnvelope"
           example:
-            data: null
-            meta: null
-            error:
-              code: location_not_found
-              message: location_not_found
-            request_id: 3fa4c1e0-1234-4a5b-8c6d-c1d2e3f4a5b6
-    ReportUnavailable:
-      description: |
-        The document could not be generated right now. Retry later.
-      headers:
-        X-Request-ID:
-          $ref: "#/components/headers/XRequestId"
-      content:
-        application/json:
-          schema:
-            $ref: "#/components/schemas/ErrorEnvelope"
-          example:
-            data: null
-            meta: null
-            error:
-              code: report_unavailable
-              message: report_unavailable
-            request_id: 3fa4c1e0-1234-4a5b-8c6d-c1d2e3f4a5b6
+            code: location_not_found
+            message: Location 12 does not exist
     Forbidden:
       description: |
         The token is valid but was not granted the scope this endpoint
@@ -9714,12 +9795,8 @@ components:
           schema:
             $ref: "#/components/schemas/ErrorEnvelope"
           example:
-            data: null
-            meta: null
-            error:
-              code: endpoint_not_authorized
-              message: "endpoint_not_authorized: this endpoint is not authorized for the current access token (requires scope: catalog.product.read)"
-            request_id: 3fa4c1e0-1234-4a5b-8c6d-c1d2e3f4a5b6
+            code: endpoint_not_authorized
+            message: endpoint_not_authorized
     ValidationError:
       description: |
         Request validation failed.
@@ -9733,12 +9810,8 @@ components:
           schema:
             $ref: "#/components/schemas/ErrorEnvelope"
           example:
-            data: null
-            meta: null
-            error:
-              code: validation_error
-              message: page_size must be at most 100; picker_id must not be empty
-            request_id: 3f6c2a5e-8f0e-4b8e-9a51-2f0c7d1e4b11
+            code: validation_error
+            message: page_size must be at most 100; picker_id must not be empty
     InternalError:
       description: |
         Unexpected server error. The message is generic.
@@ -9808,12 +9881,8 @@ components:
           schema:
             $ref: "#/components/schemas/ErrorEnvelope"
           example:
-            data: null
-            meta: null
-            error:
-              code: product_validation_failed
-              message: "product_validation_failed: SKU KAOS-M sudah digunakan"
-            request_id: 3f6c2a5e-8f0e-4b8e-9a51-2f0c7d1e4b11
+            code: product_validation_failed
+            message: SKU KAOS-M sudah digunakan
     ProductRejected:
       description: |
         Request validation failed (`validation_error`) or the product was rejected (`product_rejected`).
@@ -9861,97 +9930,77 @@ components:
     XRequestId:
       description: |
         Correlation ID for this request, a UUID generated fresh per request.
-        Matches the `request_id` field in the response body.
+        It is only sent in this header, not in the response body.
       schema:
         type: string
         format: uuid
   schemas:
-    Error:
+    Envelope:
       type: object
+      title: Success response
+      required:
+        - data
+      properties:
+        data:
+          description: The payload. An object for a single resource, an array for a list.
+    PaginatedEnvelope:
+      type: object
+      title: Success response (paged list)
+      required:
+        - data
+      properties:
+        data:
+          description: "The rows of this page. There is no total count: keep requesting the next `page` until `data` has fewer rows than `page_size`."
+          type: array
+    ErrorEnvelope:
+      type: object
+      title: Error response
       required:
         - code
         - message
       properties:
         code:
           type: string
-          description: Lowercase snake_case identifier.
+          description: Stable lowercase snake_case identifier. Branch on this.
         message:
           type: string
-          description: Human-readable detail, for debugging only.
-    Envelope:
+          description: Human-readable detail. It may change, so do not parse it.
+    OAuthError:
       type: object
-      title: Success envelope
+      title: OAuth error
       required:
-        - data
-        - meta
         - error
-        - request_id
+        - error_description
       properties:
-        data:
-          description: The payload. An object for a single resource, an array for a list.
-        meta:
-          type: "null"
-          description: null for non-paginated endpoints.
         error:
-          description: Always `null` on success.
-          type: "null"
-        request_id:
           type: string
-          format: uuid
-          description: Also returned in the `X-Request-ID` response header.
-    PaginatedEnvelope:
+          enum:
+            - invalid_request
+            - invalid_client
+            - invalid_grant
+            - unsupported_grant_type
+            - server_error
+          description: OAuth 2.0 error code.
+        error_description:
+          type: string
+          description: Human-readable detail.
+    CreatedId:
       type: object
-      title: Success envelope (paginated)
+      description: The created document. Read it with the matching `GET` endpoint.
       required:
-        - data
-        - meta
-        - error
-        - request_id
+        - id
       properties:
-        data:
-          description: The rows of this page. Empty when there are no more rows.
-          type: array
-        meta:
-          description: "Paging of this response. There is no total count: keep requesting the next `page` until `data` has fewer rows than `page_size`."
-          type: object
-          required:
-            - page
-            - page_size
-          properties:
-            page:
-              type: integer
-              description: The page returned, the same as the `page` query parameter.
-            page_size:
-              type: integer
-              description: The maximum number of rows per page, the same as the `page_size` query parameter.
-        error:
-          description: Always `null` on success.
-          type: "null"
-        request_id:
-          type: string
-          format: uuid
-          description: Also returned in the `X-Request-ID` response header.
-    ErrorEnvelope:
+        id:
+          type: integer
+          description: ID of the document created.
+          example: 13693
+    PaymentCreated:
       type: object
-      title: Error envelope
-      required:
-        - data
-        - meta
-        - error
-        - request_id
       properties:
-        data:
-          type: "null"
-          description: Always `null` on error.
-        meta:
-          type: "null"
-          description: Always `null` on error.
-        error:
-          $ref: "#/components/schemas/Error"
-        request_id:
-          type: string
-          format: uuid
-          description: Also returned in the `X-Request-ID` response header.
+        id:
+          type: integer
+          description: ID of the new payment. Missing when the cheque number was taken by another payment while saving; no payment is created then.
+          example: 13693
     TokenRequest:
       type: object
       required:
@@ -10501,6 +10550,15 @@ components:
               total_cogs:
                 type: number
                 description: "Cost of goods sold of the line: `qty` x `unit_cogs`, rounded to 4 decimals."
+    InvoiceFromSalesOrder:
+      type: object
+      required:
+        - salesorder_id
+      properties:
+        salesorder_id:
+          type: integer
+          minimum: 1
+          description: ID of the sales order to invoice. Required. See `GET /finance/sales-orders`. The order must exist (`sales_order_not_found`), not be cancelled (`sales_order_canceled`) and have no line on an invoice yet (`sales_order_already_invoiced`).
     InvoiceCreate:
       type: object
       required:
@@ -14984,59 +15042,63 @@ components:
                 minimum: 0
                 default: 0
                 description: Credit amount. Defaults to `0`. Each line has an amount above 0 in exactly one of `debit` and `credit` (`journal_line_invalid`).
-    WmsFile:
+    WmsReportUrl:
       type: object
-      description: A printed document returned inside `data`. The file is generated by Jubelio and sent as base64; no download URL is exposed. Base64 makes the body about a third larger than the file.
+      description: "A printed document: the URL of the document made by Jubelio, the same URL the Jubelio screen opens."
       properties:
-        file_name:
+        url:
           type: string
-          example: manifest.pdf
-          description: Suggested file name. Ends in `.pdf` for PDF documents.
-        content_type:
-          type: string
-          example: application/pdf
-          description: Media type of the decoded file, e.g. `application/pdf`.
-        content_base64:
-          type: string
-          contentEncoding: base64
-          description: File content, base64 encoded.
-    WmsOrderStatusLog:
+          format: uri
+          description: URL of the document. Open it to view, download or print it.
+    WmsReport:
       type: object
+      description: A printed document, as Jubelio's report service gives it.
+      required:
+        - status
+        - url
       properties:
-        action_id:
+        status:
           type: string
-          description: Code of the warehouse step that was recorded, as a numeric string, e.g. `300` (picking), `700` (packing), `900` or `999` (shipping).
-        action:
+          enum:
+            - ok
+          description: Always `ok`.
+        url:
           type: string
-          description: Warehouse step that was recorded, as a display text, e.g. picking, packing or shipping.
-        email:
-          type: string
-          description: Email of the user that made the change.
-        employee_id:
+          format: uri
+          description: URL of the document, the same URL the Jubelio screen opens. Open it to view, download or print it.
+        title:
           type:
             - string
             - "null"
-          description: ID of the picker (`action_id` `300`), packer (`700`) or manifest employee (`900`, `999`) for that step (the employee's login email). `null` for other steps.
-        employee_name:
-          type:
-            - string
-            - "null"
-          description: Name of that employee. `null` when there is no employee.
-        created_date:
+          description: Title of the document.
+    WmsStatusOk:
+      type: object
+      required:
+        - status
+      properties:
+        status:
           type: string
-          format: date-time
-          description: Time the change was recorded. The logs are sorted by this time.
+          enum:
+            - ok
+          description: Always `ok`.
+    WmsStatusOkId:
+      type: object
+      required:
+        - status
+        - id
+      properties:
+        status:
+          type: string
+          enum:
+            - ok
+          description: Always `ok`.
+        id:
+          type: integer
+          description: ID of the document created.
     WmsOrderDetail:
-      description: "A sales order as seen by the warehouse: the same fields as `GET /finance/sales-orders/{id}`, plus the history of warehouse status changes."
+      description: "A sales order as seen by the warehouse: the same fields as `GET /finance/sales-orders/{id}`."
       allOf:
         - $ref: "#/components/schemas/SalesOrder"
-        - type: object
-          properties:
-            status_logs:
-              description: Warehouse status changes of the order (pick, pack, ship and so on), oldest first.
-              type: array
-              items:
-                $ref: "#/components/schemas/WmsOrderStatusLog"
     WmsLocation:
       type: object
       properties:
@@ -15379,48 +15441,13 @@ components:
           type: string
           maxLength: 100
           description: Courier name as the channel knows it, for example `J&T Express`. Leading and trailing spaces are trimmed.
-    WmsOrderTracking:
-      type: object
-      properties:
-        salesorder_id:
-          type: integer
-          description: ID of the sales order. See `GET /finance/sales-orders`.
-        salesorder_no:
-          type: string
-          description: Sales order number.
-        tracking_no:
-          type:
-            - string
-            - "null"
-          description: Tracking number saved on the order lines of the order's picklist. `null` when the order has no line on that picklist.
-        shipper:
-          type:
-            - string
-            - "null"
-          description: Courier name saved on the order lines of the order's picklist. `null` when the order has no line on that picklist.
-        awb_created_date:
-          type:
-            - string
-            - "null"
-          format: date-time
-          description: Time the tracking number was saved on the order lines. `null` when not set.
-        channel_status:
-          type:
-            - string
-            - "null"
-          description: Order status code of the channel as stored on the order, e.g. `Shipped`.
-        wms_status:
-          type:
-            - string
-            - "null"
-          description: Warehouse step of the order, e.g. `PROCESS`, `PICK`, `FINISH_PICK`, `PACK`, `FINISH_PACK`, `READY_TO_SHIP`, `SHIPPED` or `COMPLETED`. `null` when the order has no warehouse status yet.
     WmsShippingLabelPrint:
       type: object
       required:
         - salesorder_ids
       properties:
         salesorder_ids:
-          description: IDs of the sales orders to print shipping labels for, without duplicates. See `GET /finance/sales-orders`.
+          description: IDs of the sales orders to print shipping labels for, 1 to 100, without duplicates. See `GET /finance/sales-orders`.
           type: array
           minItems: 1
           maxItems: 100
@@ -15430,88 +15457,70 @@ components:
     WmsShippingLabelType:
       type: string
       description: |
-        Kind of label document.
+        Kind of Jubelio label.
 
         | label_type | document |
         |---|---|
         | `jubelio` | Jubelio label |
-        | `jubelio_multi_package` | Jubelio multi-package label (internal orders with more than one package) |
         | `jubelio_lazada` | Jubelio label in Lazada format |
         | `jubelio_shopee` | Jubelio label in Shopee format |
         | `jubelio_toco` | Jubelio label in TOCO format |
         | `jubelio_tiktok` | Jubelio label in TikTok format |
         | `jubelio_tokopedia` | Jubelio label in Tokopedia (TikTok Shop) format |
-        | `jubelio_lazada_choice_po` | Jubelio label or SKU barcode for Lazada Choice JIT PO orders |
-        | `manifest` | Manifest label |
-        | `lazada` | Lazada label (HTML page) |
-        | `shopee` | Shopee label |
-        | `blibli` | Blibli label |
-        | `tiktok` | TikTok label (TikTok and TikTok Shop Tokopedia orders) |
-        | `tokopedia` | Tokopedia label (HTML page) |
-        | `lazada_choice` | Lazada Choice label (JIT and VMI orders) |
-        | `lazada_choice_po` | Lazada Choice JIT PO label |
-        | `lazada_choice_po_barcode` | Lazada Choice JIT PO SKU barcode |
+        | `jubelio_lazada_choice_po_a4` | Jubelio label for Lazada Choice JIT PO orders, A4 |
+        | `jubelio_lazada_choice_po_100x150` | Jubelio label for Lazada Choice JIT PO orders, 100x150 |
+        | `jubelio_lazada_choice_po_30x60` | Jubelio label for Lazada Choice JIT PO orders, 30x60 |
+        | `jubelio_lazada_choice_po_barcode` | SKU barcode for Lazada Choice JIT PO orders (with the A4 and 100x150 labels) |
       enum:
         - jubelio
-        - jubelio_multi_package
         - jubelio_lazada
         - jubelio_shopee
         - jubelio_toco
         - jubelio_tiktok
         - jubelio_tokopedia
-        - jubelio_lazada_choice_po
-        - manifest
-        - lazada
-        - shopee
-        - blibli
-        - tiktok
-        - tokopedia
-        - lazada_choice
-        - lazada_choice_po
-        - lazada_choice_po_barcode
-    WmsShippingLabelFile:
-      description: |
-        One label document. `content_type` is `application/pdf` for PDFs and
-        `text/html` for the Lazada and Tokopedia labels; a marketplace label
-        that is not a PDF comes as `application/octet-stream` without a file
-        extension.
+        - jubelio_lazada_choice_po_a4
+        - jubelio_lazada_choice_po_100x150
+        - jubelio_lazada_choice_po_30x60
+        - jubelio_lazada_choice_po_barcode
+    WmsShippingLabel:
+      description: "One label document: the orders of one channel and store printed on one label type."
       allOf:
-        - $ref: "#/components/schemas/WmsFile"
         - type: object
           properties:
             label_type:
               $ref: "#/components/schemas/WmsShippingLabelType"
+            source:
+              type: integer
+              description: ID of the sales channel of the orders (`source` of the sales order), e.g. `1` for orders made in Jubelio.
+            channel_name:
+              type:
+                - string
+                - "null"
+              description: Name of the sales channel in `source`, e.g. `SHOPEE`.
+            store_id:
+              type:
+                - integer
+                - "null"
+              description: ID of the store of the orders. `null` for orders without a store.
+            store_name:
+              type:
+                - string
+                - "null"
+              description: Name of the store in `store_id`. `null` for orders without a store.
             salesorder_ids:
-              description: IDs of the sales orders this document was printed for.
+              description: IDs of the sales orders on this label.
               type: array
               items:
                 type: integer
-    WmsShippingLabelFailure:
-      type: object
-      properties:
-        label_type:
-          $ref: "#/components/schemas/WmsShippingLabelType"
-        salesorder_ids:
-          description: IDs of the sales orders of the document that failed.
-          type: array
-          items:
-            type: integer
-        error:
-          type: string
-          description: Why the document could not be printed, for example the marketplace returned no label, or `report_unavailable` when a Jubelio label could not be generated right now (retry later).
+        - $ref: "#/components/schemas/WmsReportUrl"
     WmsShippingLabelResult:
       type: object
       properties:
-        files:
-          description: Label documents printed. Empty when every document failed.
+        labels:
+          description: Labels printed, one per store and label type.
           type: array
           items:
-            $ref: "#/components/schemas/WmsShippingLabelFile"
-        failed:
-          description: Label documents that could not be printed. The other documents are still printed.
-          type: array
-          items:
-            $ref: "#/components/schemas/WmsShippingLabelFailure"
+            $ref: "#/components/schemas/WmsShippingLabel"
         salesorder_ids_not_printable:
           description: Requested orders that were left out, with the reason.
           type: array
@@ -15525,8 +15534,9 @@ components:
                 type: string
                 enum:
                   - canceled
+                  - marketplace_label
                   - label_option_not_set
-                description: "`canceled`: the order is canceled. `label_option_not_set`: the order's Lazada Choice store has no label option for its order type."
+                description: "`canceled`: the order is canceled. `marketplace_label`: the order's store uses the marketplace's own label, not printed here. `label_option_not_set`: the order's Lazada Choice store has no label option for its order type."
     WmsReadyToPickOrder:
       type: object
       properties:
@@ -16002,10 +16012,9 @@ components:
         - salesorder_ids
       properties:
         salesorder_ids:
-          description: IDs of the orders to pick, 1 to 100, no duplicates. Every order must be ready to pick. See `GET /wms/picklists/ready-to-pick`.
+          description: IDs of the orders to pick, at least one, no duplicates. Every order must be ready to pick. See `GET /wms/picklists/ready-to-pick`.
           type: array
           minItems: 1
-          maxItems: 100
           uniqueItems: true
           items:
             type: integer
@@ -16015,38 +16024,76 @@ components:
           description: Email of the employee that picks. When omitted, the default warehouse user of the orders' location picks.
         merge_location:
           type: boolean
-          default: true
-          description: "`true`: one picklist for all orders. `false`: one picklist per location."
+          default: false
+          description: "`false` (like Jubelio): one picklist per location. `true`: one picklist for all orders."
         is_completed:
           type: boolean
           default: false
           description: "`true`: the picklist is created already completed. The orders go straight to warehouse status `FINISH_PICK` and get their invoices; no quantity or bin is picked per line."
-    WmsUnpickedOrder:
+    WmsPick:
       type: object
+      description: A picklist made or changed by the call.
       properties:
-        salesorder_id:
+        picklist_id:
           type: integer
-          description: ID of a requested order that is on none of the created picklists.
-        reason:
+          description: ID of the picklist. See `GET /wms/picklists/{id}`.
+        picklist_no:
+          type: string
+          description: Picklist number, generated by Jubelio.
+        status:
           type: string
           enum:
-            - empty_stock
-            - picker_not_in_location
-            - not_picked
-          description: "Why the order was not picked. `empty_stock`: stock is short; the order is now in warehouse status `EMPTY_STOCK`. `picker_not_in_location`: with `merge_location` `false`, the picker is not assigned to the order's location. `not_picked`: any other reason, e.g. nothing left to pick on the order."
+            - ok
+          description: Always `ok`.
     WmsPicklistCreateResult:
       type: object
+      required:
+        - status
+        - picks
+        - invalidSO
       properties:
-        picklists:
-          description: The picklists created, as stored. One picklist, or one per location with `merge_location` `false`.
+        status:
+          type: string
+          enum:
+            - ok
+          description: Always `ok`.
+        picks:
+          description: The picklists made. One picklist, or one per location with `merge_location` `false`. An order short on stock is on none of them and is not listed anywhere in the response; check it with `GET /wms/picklists/ready-to-pick` or the order's warehouse status.
           type: array
           items:
-            $ref: "#/components/schemas/WmsPicklist"
-        unpicked_orders:
-          description: Requested orders that are on none of the created picklists. Empty when every order was picked.
+            $ref: "#/components/schemas/WmsPick"
+        invalidSO:
+          description: IDs of requested orders skipped because the picker is not assigned to their location (`merge_location` `false` only). Empty otherwise.
           type: array
           items:
-            $ref: "#/components/schemas/WmsUnpickedOrder"
+            type: integer
+    WmsPicklistPickResult:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum:
+            - ok
+          description: Always `ok`.
+        pick:
+          $ref: "#/components/schemas/WmsPick"
+    WmsPicklistPickerResult:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum:
+            - ok
+          description: Always `ok`.
+        invalidPick:
+          description: "IDs of picklists skipped because the picker is not assigned to their location. Normally empty: that is checked before the change (`picker_not_in_location`)."
+          type: array
+          items:
+            type: integer
     WmsPicklistOrderPick:
       type: object
       required:
@@ -16099,7 +16146,7 @@ components:
           description: Batch number scanned, for an item with batch numbers. Leading and trailing spaces are removed.
         bin_id:
           type: integer
-          description: "ID of a bin in the line's location that holds stock of this serial or batch number. Default: the bin holding the most."
+          description: ID of the bin picked from. Used when the line has no bin yet; a bin different from the line's bin returns `line_bin_mismatch`. When omitted the line keeps its bin.
     WmsPicklistPickerUpdate:
       type: object
       required:
@@ -16287,11 +16334,41 @@ components:
           description: Quantity packed so far.
     WmsPacklist:
       type: object
-      description: "A packlist: the packing of one order. Field names and values are as Jubelio stores them."
+      description: "A packlist: the packing of one order."
       properties:
         packlist_id:
           type: integer
           description: ID of the packlist.
+        packer_id:
+          type: string
+          description: Email of the employee packing the order.
+        salesorder_id:
+          type: integer
+          description: ID of the order being packed. See `GET /wms/packlists/orders/{id}`.
+        total_items:
+          type: number
+          description: Total quantity to pack over all lines (sum of `qty_ordered`).
+        total_packed:
+          type: number
+          description: Total quantity packed over all lines (sum of `qty_packed`). Equal to `total_items` once every line is fully packed.
+        items:
+          description: Lines of the packlist, one per order line.
+          type: array
+          items:
+            $ref: "#/components/schemas/WmsPacklistItem"
+    WmsPacklistCreated:
+      type: object
+      description: The new packlist.
+      required:
+        - packlist_id
+        - packlist_no
+        - packer_id
+        - salesorder_id
+        - items
+      properties:
+        packlist_id:
+          type: integer
+          description: ID of the packlist. See `GET /wms/packlists/{id}`.
         packlist_no:
           type: string
           description: Packlist number, generated by Jubelio.
@@ -16304,28 +16381,16 @@ components:
         salesorder_no:
           type: string
           description: Sales order number.
-        wms_status:
-          type:
-            - string
-            - "null"
-          description: Current warehouse status of the order, e.g. `PACK` while packing and `FINISH_PACK` once packed.
-        is_completed:
-          type: boolean
-          description: "`true` once the packlist is completed (`completed_date` is set). A completed packlist cannot be changed."
-        completed_date:
-          type:
-            - string
-            - "null"
-          format: date-time
-          description: Time the packlist was completed (every line fully packed). `null` while packing. A completed packlist cannot be changed.
         total_items:
           type: number
-          description: Total quantity to pack over all lines (sum of `qty_ordered`).
-        total_packed:
-          type: number
-          description: Total quantity packed over all lines (sum of `qty_packed`).
+          description: Total quantity to pack over all lines.
+        tracking_number:
+          type:
+            - string
+            - "null"
+          description: Tracking number of the order. Only present for a few merchants; absent for the others.
         items:
-          description: Lines of the packlist, one per order line.
+          description: Lines of the packlist, one per order line, all at `qty_packed` 0.
           type: array
           items:
             $ref: "#/components/schemas/WmsPacklistItem"
@@ -16357,25 +16422,58 @@ components:
           enum:
             - true
           description: "`true` marks every line fully packed and completes the packlist. Cannot be combined with `packlist_detail_id` or `qty_packed`."
-    WmsPacklistDeleted:
+    WmsPacklistItemsResult:
       type: object
+      description: While packing is not done only `status` is present. When the call completes the packlist the other fields are present too, with `is_completed` `true`.
+      required:
+        - status
       properties:
-        packlist_id:
-          type: integer
-          description: ID of the deleted packlist.
-        salesorder_id:
-          type: integer
-          description: ID of the order the packlist belonged to.
-        deleted:
+        status:
+          type: string
+          enum:
+            - ok
+          description: Always `ok`.
+        is_completed:
           type: boolean
           enum:
             - true
-          description: Always `true`.
-        wms_status:
+          description: "Only when the packlist was completed by this call: always `true`. Absent while packing is not done."
+        salesorder_id:
+          type: integer
+          description: "Only when completed: ID of the packed order."
+        is_label_printed:
+          type:
+            - boolean
+            - "null"
+          description: "Only when completed: whether the shipping label of the order was printed. `null` when never printed."
+        tracking_number:
           type:
             - string
             - "null"
-          description: Warehouse status of the order after the delete, e.g. `CANCEL_PACK` (back in Ready to Pack) or `CANCEL_PICK` when the merchant skips the packing step.
+          description: "Only when completed: tracking number (airway bill) of the order. `null` when none."
+        store_id:
+          type:
+            - integer
+            - "null"
+          description: "Only when completed: ID of the store the order came from. `null` when none."
+        source:
+          type: integer
+          description: "Only when completed: ID of the sales channel the order came from, e.g. `1` INTERNAL, `64` Shopee."
+        shipper:
+          type:
+            - string
+            - "null"
+          description: "Only when completed: courier text on the order, e.g. `JNE REG`. `null` when none."
+        is_cod:
+          type:
+            - boolean
+            - "null"
+          description: "Only when completed: whether the order is cash on delivery. `null` when not set."
+        package_count:
+          type:
+            - integer
+            - "null"
+          description: "Only when completed: number of packages the order is split into."
     WmsReadyToShipOrder:
       type: object
       description: An order that can go on a shipping manifest. Field names and values are as Jubelio stores them.
@@ -16491,13 +16589,7 @@ components:
           description: ID of the manifest. See `GET /wms/shipments/{id}`.
         shipment_no:
           type: string
-          description: Manifest number, generated by Jubelio.
-        shipment_type:
-          type: integer
-          enum:
-            - 2
-            - 3
-          description: "Manifest type, the same as the `type` filter: `2` regular (courier pickup), `3` instant (Grab, GoSend)."
+          description: Manifest number, generated by Jubelio. In the instant list (`type=instant`) a manifest with a failed courier booking has a trailing `*`, e.g. `SHP-000123*`.
         courier_new_id:
           type:
             - integer
@@ -16530,9 +16622,6 @@ components:
             - number
             - "null"
           description: Total weight of the orders on the manifest in kilograms. `null` when unknown.
-        has_failed_orders:
-          type: boolean
-          description: "Instant manifests only (absent for regular ones): whether an order's instant courier booking failed."
     WmsShipmentOrder:
       type: object
       description: An order (or a package of an order) on a shipping manifest. Field names and values are as Jubelio stores them.
@@ -16644,7 +16733,7 @@ components:
           type:
             - string
             - "null"
-          description: Name of the manifest courier (`courier_new_id`).
+          description: Name of the manifest's system courier. Can differ from the merchant's courier list (`courier_new_id`).
         location_id:
           type: integer
           description: ID of the location the manifest ships from. See `GET /wms/locations`.
@@ -16728,29 +16817,27 @@ components:
           type: string
           maxLength: 250
           description: Email of the employee who hands the parcels to the courier. Must be an employee of the merchant. When omitted, the employee on the manifest is kept, or the default warehouse user of the manifest location when the manifest has none.
-    WmsShipmentDeleted:
+    WmsShipmentNumber:
       type: object
+      required:
+        - shipment_number
       properties:
-        shipment_header_id:
+        shipment_number:
+          type: string
+          description: "Number of the manifest, the same as `shipment_no` in `GET /wms/shipments`. The manifest id is not returned: find it with `GET /wms/shipments`."
+    WmsShipmentOrderRemoved:
+      type: object
+      required:
+        - id
+      properties:
+        id:
           type: integer
-          description: ID of the deleted manifest.
-        deleted:
-          type: boolean
+          description: ID of the manifest (`shipment_header_id`).
+        status:
+          type: string
           enum:
-            - true
-          description: Always `true`.
-    WmsShipmentPrint:
-      description: The printed shipping manifest, with the manifest it belongs to.
-      allOf:
-        - $ref: "#/components/schemas/WmsFile"
-        - type: object
-          properties:
-            shipment_header_id:
-              type: integer
-              description: ID of the printed manifest, the same as `shipment_header_id` in `GET /wms/shipments`.
-            shipment_no:
-              type: string
-              description: Number of the printed manifest.
+            - ok
+          description: Only when the manifest is locked and nothing was saved. Absent after a normal removal.
     WmsInboundItemReceiveSummary:
       type: object
       description: A document whose goods were received into a location, with its putaway progress. Numeric totals are decimal strings.
@@ -16868,8 +16955,10 @@ components:
           type: string
           description: Total qty ordered over all lines of the order, in the base unit, as a decimal string.
         from_no:
-          type: string
-          description: Total qty received so far (the sum of the bill lines made from the order), in the base unit, as a decimal string. `"0"` when nothing was received yet.
+          type:
+            - string
+            - "null"
+          description: Total qty received so far (the sum of the bill lines made from the order), in the base unit, as a decimal string. `null` when nothing was received yet.
         bills:
           type:
             - string
@@ -16917,9 +17006,9 @@ components:
               qty:
                 type: integer
                 minimum: 1
-                description: Qty received now, in the order line's unit. At most the line's `qty_remaining`.
+                description: Qty received now, in the order line's unit. May be more than what is left on the line.
               serial_numbers:
-                description: Serial numbers of the received units, exactly `qty` of them, all different. Only for items that track serial numbers. Cannot be sent together with `batches`. Leave out to let Jubelio generate them.
+                description: Serial numbers of the received units, at most `qty` of them, all different. Only for items that track serial numbers. Cannot be sent together with `batches`. Leave out to let Jubelio generate them.
                 type: array
                 uniqueItems: true
                 items:
@@ -16927,7 +17016,7 @@ components:
                   maxLength: 100
                   description: Serial number.
               batches:
-                description: Batches of the received units; their `qty` must add up to the line `qty`. Only for items that track batch numbers. Cannot be sent together with `serial_numbers`. Leave out to let Jubelio generate them.
+                description: Batches of the received units; their `qty` must not add up to more than the line `qty`. Only for items that track batch numbers. Cannot be sent together with `serial_numbers`. Leave out to let Jubelio generate them.
                 type: array
                 items:
                   type: object
@@ -17086,111 +17175,6 @@ components:
                 type: integer
                 minimum: 1
                 description: "Qty received now, in the base unit. At most what is left to receive on that line: its `qty_in_base` minus what earlier incoming transfers already received from it."
-    WmsIncomingTransfer:
-      type: object
-      description: An incoming transfer just created by receiving a transfer in transit.
-      properties:
-        item_transfer_id:
-          type: integer
-          description: ID of the incoming transfer. See `GET /wms/inbound/item-receives/transfers/{id}`.
-        item_transfer_no:
-          type: string
-          description: Number of the incoming transfer, assigned automatically.
-        source_transfer_id:
-          type:
-            - integer
-            - "null"
-          description: ID of the transfer out it received. See `GET /wms/inbound/transfers/{id}`.
-        source_transfer_no:
-          type:
-            - string
-            - "null"
-          description: Number of the transfer out it received.
-        transaction_date:
-          type: string
-          format: date-time
-          description: Transaction date, taken from the transfer out.
-        received_date:
-          type:
-            - string
-            - "null"
-          format: date-time
-          description: When the goods were received.
-        source_location_id:
-          type: integer
-          description: ID of the location the goods were sent from. See `GET /wms/locations`.
-        source:
-          type: string
-          description: Name of the location the goods were sent from.
-        destination_location_id:
-          type: integer
-          description: ID of the location the goods were received into. See `GET /wms/locations`.
-        destination:
-          type: string
-          description: Name of the destination location.
-        note:
-          type:
-            - string
-            - "null"
-          description: Note on the incoming transfer. `null` when empty.
-        is_putaway:
-          type: boolean
-          description: "`true` once the received goods are in a putaway, for example after receiving with `auto_placement: true`."
-        items:
-          description: Lines received.
-          type: array
-          items:
-            type: object
-            properties:
-              item_transfer_detail_id:
-                type: integer
-                description: ID of the incoming transfer line.
-              received_item_transfer_detail_id:
-                type:
-                  - integer
-                  - "null"
-                description: ID of the transfer out line this line received.
-              item_id:
-                type: integer
-                description: ID of the item (SKU), the same as `sku_id` in `GET /catalog/products`.
-              item_code:
-                type: string
-                description: Code (SKU) of the item.
-              item_full_name:
-                type: string
-                description: "Full name of the item: code, name and variant, joined with ` - `."
-              variant:
-                type:
-                  - string
-                  - "null"
-                description: Variant values of the item, comma-separated. `null` when the item has none.
-              unit:
-                type:
-                  - string
-                  - "null"
-                description: Unit the item was received in.
-              qty_in_base:
-                type: string
-                description: Qty received on this line, in the base unit, as a decimal string.
-              bin_id:
-                type:
-                  - integer
-                  - "null"
-                description: ID of the bin the goods were put away to. `null` when not put away yet.
-              bin_final_code:
-                type:
-                  - string
-                  - "null"
-                description: Full code of that bin. `null` when not put away yet.
-        created_date:
-          type: string
-          format: date-time
-          description: When the incoming transfer was created in Jubelio.
-        received_by:
-          type:
-            - string
-            - "null"
-          description: Who received the goods, as recorded by Jubelio. `null` when not recorded.
     WmsReceivedTransfer:
       type: object
       description: "An incoming transfer: goods received at the destination from a transfer out."
@@ -17391,7 +17375,7 @@ components:
           description: Tracking number of the order's shipment. `null` when unknown.
     WmsSalesReturnSource:
       type: object
-      description: An invoice of a sales order, with its lines and what was already returned per line.
+      description: One invoice line of a sales order, with its invoice and order.
       properties:
         salesorder_id:
           type: integer
@@ -17405,6 +17389,15 @@ components:
         invoice_no:
           type: string
           description: Invoice number.
+        invoice_detail_id:
+          type: integer
+          description: ID of the invoice line. Send it as `invoice_detail_id` in `POST /wms/inbound/item-receives/sales-returns`.
+        item_id:
+          type: integer
+          description: ID of the item (SKU), the same as `sku_id` in `GET /catalog/products`.
+        total_qty:
+          type: string
+          description: Qty invoiced on this line, in the base unit, as a decimal string. Earlier returns are not subtracted.
         transaction_date:
           type: string
           format: date-time
@@ -17454,50 +17447,7 @@ components:
           description: Tracking number of the order's shipment. `null` when none.
         is_tax_included:
           type: boolean
-          description: Whether the invoice line prices include tax.
-        items:
-          description: Lines of the invoice.
-          type: array
-          items:
-            $ref: "#/components/schemas/WmsSalesReturnSourceLine"
-    WmsSalesReturnSourceLine:
-      type: object
-      properties:
-        invoice_detail_id:
-          type: integer
-          description: ID of the invoice line. Send it as `invoice_detail_id` in `POST /wms/inbound/item-receives/sales-returns`.
-        item_id:
-          type: integer
-          description: ID of the item (SKU), the same as `sku_id` in `GET /catalog/products`.
-        item_code:
-          type: string
-          description: Code (SKU) of the item.
-        item_name:
-          type: string
-          description: Name of the item.
-        unit:
-          type:
-            - string
-            - "null"
-          description: Unit the item was invoiced in.
-        qty_in_base:
-          type: string
-          description: Qty invoiced on this line, in the base unit, as a decimal string.
-        qty_returned:
-          type: string
-          description: Qty already returned on earlier sales returns for this line, in the base unit, as a decimal string. What can still be returned is `qty_in_base` minus `qty_returned`.
-    WmsInboundBarcodes:
-      description: Barcode labels of a received bill, one per received unit, as a PDF.
-      allOf:
-        - type: object
-          properties:
-            bill_id:
-              type: integer
-              description: ID of the bill the labels are for.
-            bill_no:
-              type: string
-              description: Number of the bill.
-        - $ref: "#/components/schemas/WmsFile"
+          description: Whether the invoice prices include tax.
     WmsPutawaySummary:
       type: object
       properties:
@@ -17555,21 +17505,6 @@ components:
             - "null"
           format: date-time
           description: Time the putaway was completed. Only filled with `status=completed`; `null` on the other `status` values, even for a completed putaway.
-    WmsPutawayToPlace:
-      type: object
-      properties:
-        item_id:
-          type: integer
-          description: ID of the item (SKU), the same as `sku_id` in `GET /catalog/products`. Send it as `item_id` to `POST /wms/inbound/item-putaway/{id}/items`.
-        item_code:
-          type: string
-          description: Code (SKU) of the item.
-        item_name:
-          type: string
-          description: Name of the item, followed by ` - ` and the variant when the item has one.
-        available_qty:
-          type: string
-          description: Quantity of the item still waiting for a bin, in the base unit, as a decimal string (e.g. `"3.0000"`). The most `qty_in_base` that `POST /wms/inbound/item-putaway/{id}/items` accepts for this item.
     WmsPutawayPlacement:
       type: object
       properties:
@@ -17606,84 +17541,49 @@ components:
             - "null"
           format: date-time
           description: Expiry date of the placed batch; `null` when none.
-    WmsPutaway:
+    WmsPutawayCreated:
       type: object
+      description: "When `doing_by` is not assigned to the location no putaway is made: `putawayId` is absent and `locationFailed` holds the location name."
+      required:
+        - status
       properties:
-        putaway_id:
-          type: integer
-          description: ID of the putaway.
-        putaway_no:
-          type: string
-          description: Putaway number, assigned automatically when the putaway is created.
-        location_id:
-          type: integer
-          description: ID of the location the stock is put away in. See `GET /wms/locations`.
-        location_name:
-          type: string
-          description: Name of the location in `location_id`.
         status:
           type: string
           enum:
-            - not_started
-            - processed
-            - completed
-          description: "`not_started`: nothing placed yet. `processed`: some items placed, some still in `to_place`. `completed`: nothing left in `to_place`."
-        doing_by:
-          type:
-            - string
-            - "null"
-          description: Employee the putaway is assigned to (the employee's login email). `null` when none.
-        created_by:
-          type:
-            - string
-            - "null"
-          description: User that created the putaway (login email). Through the API this is the default warehouse user of the location. `null` when unknown.
-        note:
-          type:
-            - string
-            - "null"
-          description: Free-text note on the putaway; `null` or empty when none.
-        bill_ids:
-          description: IDs of the bills (goods received from a purchase order) in the putaway. See `GET /wms/inbound/item-receives/bills/{id}`.
-          type: array
-          items:
-            type: integer
-        transfer_ids:
-          description: IDs of the received incoming transfers in the putaway. See `GET /wms/inbound/item-receives/transfers/{id}`.
-          type: array
-          items:
-            type: integer
-        return_ids:
-          description: IDs of the sales returns in the putaway. See `GET /wms/inbound/item-receives/sales-returns/{id}`.
-          type: array
-          items:
-            type: integer
-        to_place:
-          description: Items still waiting for a bin. Empty when the putaway is completed.
-          type: array
-          items:
-            $ref: "#/components/schemas/WmsPutawayToPlace"
-        placed:
-          description: What is already placed in bins, one entry per placement, newest first.
-          type: array
-          items:
-            $ref: "#/components/schemas/WmsPutawayPlacement"
-        created_date:
+            - success
+          description: Always `success`, also when no putaway was made.
+        putawayId:
+          type: integer
+          description: ID of the new putaway. See `GET /wms/inbound/item-putaway/{id}`. Absent when no putaway was made.
+        putawayNo:
           type: string
-          format: date-time
-          description: Time the putaway was created.
-        start_date:
-          type:
-            - string
-            - "null"
-          format: date-time
-          description: Time the placement started. `null` when not started.
-        complete_date:
-          type:
-            - string
-            - "null"
-          format: date-time
-          description: Time the putaway was completed. `null` while not completed.
+          description: Number of the new putaway, assigned automatically. Absent when no putaway was made.
+        locationFailed:
+          type: string
+          description: Name of the location the putaway could not be made for (`doing_by` not assigned to it). Empty string when the putaway was made.
+    WmsPutawayFinished:
+      type: object
+      description: "`status` is always `success`; a failed placement shows only in the counts."
+      required:
+        - status
+        - err_count
+        - success_count
+        - len
+      properties:
+        status:
+          type: string
+          enum:
+            - success
+          description: Always `success`, also when the placement failed.
+        err_count:
+          type: integer
+          description: Number of putaways whose placement failed. Above 0 means the remaining items were not placed.
+        success_count:
+          type: integer
+          description: Number of putaways placed. `0` when the placement failed.
+        len:
+          type: integer
+          description: Number of putaways processed.
     WmsPutawayCreate:
       type: object
       required:
@@ -17731,11 +17631,11 @@ components:
       properties:
         item_id:
           type: integer
-          description: ID of an item in `to_place` of the putaway. Required. An item with nothing left to place returns `item_not_to_place`.
+          description: ID of an item of the putaway that still has quantity waiting for a bin. Required. An item with nothing left to place returns `item_not_to_place`.
         qty_in_base:
           type: integer
           minimum: 1
-          description: Quantity to place, in the base unit. Required. Must not exceed `available_qty` of the item in `to_place` (`qty_exceeds_remaining`).
+          description: Quantity to place, in the base unit. Required. Must not exceed what is left to place of the item (`qty_exceeds_remaining`).
         bin_id:
           type: integer
           description: ID of a bin in the putaway location. See `GET /wms/locations/{id}`. Required. Another bin returns `bin_not_found`.
@@ -17746,11 +17646,7 @@ components:
         batch_no:
           type: string
           maxLength: 100
-          description: Batch number of the placed stock. Optional. Send `serial_no` or `batch_no`, not both.
-        expired_date:
-          type: string
-          format: date-time
-          description: Expiry date of the placed batch (ISO 8601). Optional.
+          description: Batch number of the placed stock. Optional. Send `serial_no` or `batch_no`, not both. Its expiry date is the one recorded for the batch.
     WmsPurchaseReturnSummary:
       description: "A purchase return in the warehouse list: the same fields as `GET /finance/purchase-returns`, plus the total returned quantity."
       allOf:
@@ -17965,42 +17861,42 @@ components:
                 maxLength: 100
                 description: Batch number of the transferred stock. Optional. Send `serial_no` or `batch_no`, not both.
     WmsTransferOutDeliveryNote:
-      type: object
-      description: The transfer id, number and printed flag after printing, with the delivery note file when it could be generated (`report_status`).
-      properties:
-        item_transfer_id:
-          type: integer
-          description: ID of the transfer out.
-        item_transfer_no:
-          type: string
-          description: Transfer number of the transfer out.
-        is_printed:
-          type: boolean
-          description: Whether the transfer is marked printed. Always `true` after a successful call, also when `report_status` is `unavailable`.
-        report_status:
-          type: string
-          enum:
-            - available
-            - unavailable
-          description: "`available`: the delivery note is in the file fields. `unavailable`: the transfer is marked printed, but the delivery note could not be generated right now; the file fields are `null`. Call again later to get it (a reprint changes nothing)."
-        file_name:
-          type:
-            - string
-            - "null"
-          example: delivery-note.pdf
-          description: Suggested file name. `null` when `report_status` is `unavailable`.
-        content_type:
-          type:
-            - string
-            - "null"
-          example: application/pdf
-          description: Media type of the decoded file. `null` when `report_status` is `unavailable`.
-        content_base64:
-          type:
-            - string
-            - "null"
-          contentEncoding: base64
-          description: File content, base64 encoded. `null` when `report_status` is `unavailable`.
+      description: "First print: `item_transfer_id` and `source_location_id`, no URL. Reprint: `status` `ok`, `url` and `title`."
+      oneOf:
+        - type: object
+          title: First print
+          required:
+            - item_transfer_id
+            - source_location_id
+          properties:
+            item_transfer_id:
+              type: integer
+              description: ID of the transfer out, now marked printed (in transit).
+            source_location_id:
+              type:
+                - integer
+                - "null"
+              description: ID of the location the stock leaves from. See `GET /wms/locations`. `null` when Jubelio had already marked it printed.
+        - type: object
+          title: Reprint
+          required:
+            - status
+            - url
+          properties:
+            status:
+              type: string
+              enum:
+                - ok
+              description: Always `ok`.
+            url:
+              type: string
+              format: uri
+              description: URL of the delivery note document.
+            title:
+              type:
+                - string
+                - "null"
+              description: Title of the document.
     WmsPurchaseReturnBillItem:
       type: object
       properties:
@@ -18106,19 +18002,6 @@ components:
         supplier_name:
           type: string
           description: Name of the supplier.
-        ref_no:
-          type:
-            - string
-            - "null"
-          description: Reference number of the bill.
-        purchaseorder_no:
-          type:
-            - string
-            - "null"
-          description: Number of the purchase order the bill was made from. `null` when none.
-        location_id:
-          type: integer
-          description: ID of the location of the bill. The return takes this location.
         transaction_date:
           type: string
           format: date-time
@@ -18135,9 +18018,6 @@ components:
         due:
           type: string
           description: Amount of the bill not paid yet, as a decimal string.
-        status:
-          type: string
-          description: Payment status of the bill, as shown in Jubelio.
         is_tax_included:
           type:
             - boolean
@@ -18295,9 +18175,14 @@ components:
           minimum: 0
           example: 7
           description: Parent category id. `0` for root categories.
-        has_children:
-          type: boolean
-          description: Whether the category has sub-categories
+    ChildCategory:
+      allOf:
+        - $ref: "#/components/schemas/Category"
+        - type: object
+          properties:
+            has_children:
+              type: boolean
+              description: Whether the category has sub-categories
     CategoryInput:
       type: object
       required:
@@ -18898,6 +18783,20 @@ components:
                 - "null"
               format: date-time
               description: Last time the data changed
+    ProductIdEnvelope:
+      allOf:
+        - $ref: "#/components/schemas/Envelope"
+        - type: object
+          properties:
+            data:
+              type: object
+              required:
+                - item_group_id
+              properties:
+                item_group_id:
+                  type: integer
+                  example: 101
+                  description: Product id
     ProductEnvelope:
       allOf:
         - $ref: "#/components/schemas/Envelope"
@@ -19494,39 +19393,35 @@ components:
           description: Price lines that failed to sync
         prices:
           type: array
-          description: |
-            Online adjustment: `store_id`, `channel_id`, `store_name`, `price`, `is_error`,
-            `message` (`store_id` -1 = default price, `store_name` `Internal`). Offline
-            adjustment: `location_id` and `price` only.
+          description: Sync status per price line of the SKU.
           items:
             type: object
             properties:
               store_id:
-                type: integer
-                description: Online only; -1 = default price
-              channel_id:
-                type: integer
-                description: Online only
-              store_name:
-                type: string
-                description: Online only; `Internal` for the default price
-              location_id:
-                type: integer
-                description: Offline only
-              price:
                 type:
-                  - number
+                  - integer
                   - "null"
-                example: 79000
-                description: Price set by the adjustment
+                example: 9
+                description: Store of the line. `-1` is the default price; `null` for an offline adjustment.
+              channel_id:
+                type:
+                  - integer
+                  - "null"
+                example: 64
+                description: Channel of the store
+              store_name:
+                type:
+                  - string
+                  - "null"
+                description: Store name. Can be `null` for the default price and for an offline adjustment.
               is_error:
                 type: boolean
-                description: Online only
+                description: Whether the sync of this line failed
               message:
                 type:
                   - string
                   - "null"
-                description: "Online only: sync result or error message"
+                description: Sync result or error message
     OnlinePriceAdjustmentInput:
       type: object
       required:
@@ -19813,62 +19708,12 @@ components:
             applicable_day:
               minItems: 1
       unevaluatedProperties: false
-    OnlineSlashPricePromotion:
-      allOf:
-        - $ref: "#/components/schemas/OnlinePromotionSummary"
-        - $ref: "#/components/schemas/PromotionApplicability"
-        - type: object
-          properties:
-            items:
-              type: array
-              description: SKUs in the promotion
-              items:
-                type: object
-                properties:
-                  item_id:
-                    type: integer
-                    example: 5001
-                    description: SKU id
-                  item_group_id:
-                    type: integer
-                    example: 101
-                    description: Product id
-                  item_code:
-                    type: string
-                    example: KAOS-M
-                    description: SKU code
-                  item_name:
-                    type:
-                      - string
-                      - "null"
-                    example: Kaos Polos - M
-                    description: SKU name
-                  variation_values:
-                    type: array
-                    items:
-                      $ref: "#/components/schemas/VariationValue"
-                  thumbnail:
-                    type:
-                      - string
-                      - "null"
-                    description: Thumbnail image URL
-                  sell_price:
-                    type:
-                      - number
-                      - "null"
-                    example: 75000
-                    description: SKU price on the store
-                  promotion_price:
-                    type: number
-                    example: 69000
-                    description: Promotion price
-                  purchase_limit:
-                    type:
-                      - integer
-                      - "null"
-                    description: Maximum quantity per buyer
-                  stock_alloc:
-                    type:
-                      - integer
-                      - "null"
-                    description: Stock allocated to the promotion
+    PromotionCreated:
+      type: object
+      required:
+        - promotion_id
+      properties:
+        promotion_id:
+          type: integer
+          example: 3301
+          description: ID of the new promotion

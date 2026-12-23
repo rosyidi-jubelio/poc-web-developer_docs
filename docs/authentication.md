@@ -105,8 +105,8 @@ refresh token**. Always save the new refresh token and use it next time.
 
 ## Errors
 
-| Status | `error.code` | What to do |
-| ------ | ------------ | ---------- |
+| Status | `code` | What to do |
+| ------ | ------ | ---------- |
 | 400 | `missing_merchant` | Add the `Jubelio-Merchant-Id` header. |
 | 401 | `invalid_token` | Refresh the token, and check the token and `merchant_id` belong to the same merchant. |
 | 402 | `subscription_inactive` | The merchant's subscription to your app is not active. |

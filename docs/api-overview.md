@@ -28,21 +28,33 @@ Jubelio-Merchant-Id: <merchant_id>
 
 ## Responses
 
-Responses use one envelope:
+A successful response holds the result in `data`, an object or a list:
 
 ```json
 {
-  "data": {},
-  "meta": null,
-  "error": null,
-  "request_id": "3fa4c1e0-1234-4a5b-8c6d-c1d2e3f4a5b6"
+  "data": {}
 }
 ```
 
-- `data`: the result, an object or a list.
-- `meta`: paging info on list endpoints (`page`, `page_size`).
-- `error`: `null` on success, otherwise `{ "code", "message" }`.
-- `request_id`: include it when you contact support.
-
 To read every page of a list, request the next `page` until a page returns fewer items than
-`page_size`.
+`page_size`. Lists do not return a total.
+
+Endpoints that create or change data usually return only an id or a status. Read the full record
+with the matching `GET` endpoint.
+
+A failed response has no `data`, only the problem:
+
+```json
+{
+  "code": "location_not_found",
+  "message": "Location 12 does not exist"
+}
+```
+
+- `code`: stable, use it together with the HTTP status to decide what to do.
+- `message`: for people, it may change.
+
+`POST /oauth/token` is different: it returns the token fields directly, and its errors are
+`{ "error", "error_description" }`.
+
+Every response from an API endpoint has an `X-Request-ID` header. Include it when you contact support.
