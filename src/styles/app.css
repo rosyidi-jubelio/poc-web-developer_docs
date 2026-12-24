@@ -1,0 +1,449 @@
+@import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&display=swap');
+@import 'tailwindcss';
+@import 'fumadocs-ui/css/neutral.css';
+@import 'fumadocs-ui/css/preset.css';
+
+/**
+ * Theme aligned with the Jubelio Dev Console (web-developer_console):
+ * Nunito Sans, primary #4b68ef, navy text #163a50, light blue accents.
+ * Light mode only, like the Dev Console.
+ */
+:root {
+  --jbl-primary: #4b68ef;
+  --jbl-foreground: #163a50;
+  --jbl-border: #eceff1;
+  --jbl-separator: #d4d5d6;
+  --jbl-surface: #f1f9ff;
+  --jbl-semantic: #e3f2fd;
+  --jbl-danger: #df4d4d;
+  --jbl-navbar-height: 4rem;
+
+  --color-fd-background: #ffffff;
+  --color-fd-foreground: #163a50;
+  --color-fd-muted: #f7f8fa;
+  --color-fd-muted-foreground: #5d6f7d;
+  --color-fd-popover: #ffffff;
+  --color-fd-popover-foreground: #163a50;
+  --color-fd-card: #ffffff;
+  --color-fd-card-foreground: #163a50;
+  --color-fd-border: #e3e7ea;
+  --color-fd-primary: #4b68ef;
+  --color-fd-primary-foreground: #ffffff;
+  --color-fd-secondary: #f3f5f7;
+  --color-fd-secondary-foreground: #163a50;
+  --color-fd-accent: #eef1fe;
+  --color-fd-accent-foreground: #163a50;
+  --color-fd-ring: #4b68ef;
+}
+
+@theme {
+  --font-sans: 'Nunito Sans', ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+html > body[data-scroll-locked] {
+  margin-right: 0px !important;
+  --removed-body-scroll-bar-size: 0px !important;
+}
+
+/* Key/value tables written with an empty header row */
+.prose table thead:not(:has(th:not(:empty))) {
+  display: none;
+}
+
+/* API page header (src/components/EndpointHeader): scope, endpoint URL, testing tool */
+.jbl-endpoint-header {
+  margin: 0.25rem 0 1.25rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--jbl-border);
+}
+
+.jbl-scope {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+  font-size: 0.875rem;
+}
+
+.jbl-scope__label {
+  color: #6b7785;
+}
+
+.jbl-scope__chip {
+  color: #4d6474;
+  background: #f3f5f7;
+  border-radius: 0.25rem;
+  padding: 0.2rem 0.55rem;
+}
+
+.jbl-scope__chip:hover {
+  color: var(--jbl-primary);
+  text-decoration: none;
+  background: #eef1fe;
+}
+
+.jbl-scope__chip code {
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 0.8rem;
+}
+
+.jbl-scopes-scroll {
+  overflow-x: auto;
+  margin-bottom: 1.25rem;
+}
+
+.jbl-scopes-table {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+  margin-bottom: 0;
+}
+
+.jbl-scopes-table .jbl-scopes-col-scope {
+  width: 36%;
+}
+
+.jbl-scopes-table .jbl-scopes-col-allows {
+  width: 22%;
+}
+
+.jbl-scopes-table td {
+  vertical-align: top;
+}
+
+.jbl-scopes-table tr[id] {
+  scroll-margin-top: 8rem;
+}
+
+.jbl-scopes-table tr:target td {
+  background: #eef1fe;
+}
+
+.jbl-scopes-table td:first-child code {
+  overflow-wrap: anywhere;
+}
+
+.jbl-scopes-endpoints {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.jbl-scopes-endpoints li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0.15rem 0;
+}
+
+.jbl-scopes-endpoints .jbl-endpoint__method {
+  min-width: 2.9rem;
+  font-size: 0.65rem;
+}
+
+.jbl-scope__none {
+  color: #6b7785;
+  font-style: italic;
+}
+
+.jbl-endpoint-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.6rem;
+}
+
+.jbl-endpoint {
+  flex: 1 1 28rem;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  border: 1px solid var(--jbl-separator);
+  border-radius: 0.375rem;
+  padding: 0.35rem 0.35rem 0.35rem 0.6rem;
+}
+
+.jbl-endpoint__method {
+  flex: none;
+  min-width: 3rem;
+  text-align: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  border-radius: 0.25rem;
+  padding: 0.15rem 0.45rem;
+  color: var(--jbl-primary);
+  background: #eef1fe;
+}
+
+.jbl-endpoint__method--post {
+  color: #2e7d32;
+  background: #e8f5e9;
+}
+
+.jbl-endpoint__method--put,
+.jbl-endpoint__method--patch {
+  color: #b45309;
+  background: #fef3c7;
+}
+
+.jbl-endpoint__method--delete {
+  color: #c62828;
+  background: #fdecec;
+}
+
+.jbl-endpoint .jbl-endpoint__url {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  white-space: nowrap;
+  font-size: 0.8rem;
+  color: var(--jbl-foreground);
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+.jbl-endpoint .jbl-endpoint__url::-webkit-scrollbar {
+  display: none;
+}
+
+.jbl-endpoint__copy,
+.jbl-endpoint__tool {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #4d6474;
+  background: #f3f5f7;
+  border: 1px solid transparent;
+  border-radius: 0.3rem;
+  padding: 0.3rem 0.65rem;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.jbl-endpoint__tool {
+  padding: 0.3rem 0.85rem;
+  text-decoration: none;
+}
+
+.jbl-endpoint__copy:hover,
+.jbl-endpoint__tool:hover {
+  color: var(--jbl-primary);
+  border-color: var(--jbl-separator);
+  text-decoration: none;
+}
+
+.jbl-endpoint__copy svg,
+.jbl-endpoint__tool svg {
+  width: 0.9rem;
+  height: 0.9rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* API pages (src/components/ApiOperation) */
+#nd-page .jbl-api-title {
+  font-size: 1.875rem;
+  font-weight: 800;
+}
+
+.jbl-api {
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.jbl-api h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 1.75rem 0 0.75rem;
+}
+
+.jbl-api h2,
+.jbl-api h3 {
+  scroll-margin-top: 6rem;
+}
+
+/* The table of contents bar sits under the header on narrow screens */
+@media (max-width: 1279px) {
+  .jbl-api h2,
+  .jbl-api h3 {
+    scroll-margin-top: 8rem;
+  }
+}
+
+.jbl-api figure {
+  margin: 0;
+}
+
+/* Tables inside a description are as wide as their content */
+.jbl-api > table {
+  width: auto;
+  min-width: 50%;
+}
+
+.jbl-api > table :is(th, td) {
+  border-inline: none;
+}
+
+.jbl-api > table th {
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: #6b7785;
+}
+
+/* API page sections (src/components/ApiSection): heading with a Show less toggle */
+.jbl-api-section {
+  margin-top: 1.25rem;
+}
+
+.jbl-api-section__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.jbl-api .jbl-api-section__head h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.jbl-api-section__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font: inherit;
+  font-size: 0.8rem;
+  color: #6b7785;
+  background: none;
+  border: none;
+  padding: 0.2rem 0;
+  cursor: pointer;
+}
+
+.jbl-api-section__toggle:hover {
+  color: var(--jbl-primary);
+}
+
+.jbl-chevron {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-20%) rotate(45deg);
+  transition: transform 0.25s ease;
+}
+
+.jbl-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.28s ease,
+    opacity 0.2s ease;
+}
+
+.jbl-collapse--open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.jbl-collapse__inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.jbl-chevron--up {
+  transform: translateY(20%) rotate(-135deg);
+}
+
+.jbl-example + .jbl-example {
+  margin-top: 0.75rem;
+}
+
+.jbl-example__name {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #6b7785;
+  margin-bottom: 0.3rem;
+}
+
+.jbl-example figure,
+.jbl-api-section figure {
+  font-size: 0.9rem;
+  line-height: 1.6;
+  margin-bottom: 0;
+}
+
+/* Docs sidebar: caret on the left of the label, modules in bold, method badge before endpoints */
+#nd-sidebar {
+  border-inline-end: 1px solid var(--jbl-border);
+}
+
+:is(#nd-sidebar, #nd-sidebar-mobile) button[aria-expanded] > svg[data-icon] {
+  order: -1;
+  margin-inline-start: 0;
+}
+
+:is(#nd-sidebar, #nd-sidebar-mobile) a > svg[data-icon] {
+  order: -1;
+  margin-inline-start: 0;
+}
+
+:is(#nd-sidebar, #nd-sidebar-mobile) :is(a, button) {
+  padding-block: 0.3rem;
+}
+
+:is(#nd-sidebar, #nd-sidebar-mobile) a[data-active='true'] {
+  font-weight: 700;
+}
+
+:is(#nd-sidebar, #nd-sidebar-mobile) .base-ui-scroll-area-content > div > button {
+  font-weight: 700;
+  color: var(--jbl-foreground);
+}
+
+:is(#nd-sidebar, #nd-sidebar-mobile) span:has(> .jbl-endpoint__method) {
+  flex: none;
+}
+
+:is(#nd-sidebar, #nd-sidebar-mobile) .jbl-endpoint__method {
+  display: inline-block;
+  white-space: nowrap;
+  min-width: 2.9rem;
+  font-size: 0.625rem;
+}
+
+:is(#nd-sidebar, #nd-sidebar-mobile) a[data-active='true'] .jbl-endpoint__method--get {
+  background: #ffffff;
+}
+
+/* Room for the button that opens and closes the sidebar (src/components/DocsHeader) */
+@media (min-width: 768px) {
+  #nd-sidebar {
+    padding-top: 2.25rem;
+  }
+
+  #nd-notebook-layout[data-sidebar-collapsed='true'] #nd-page {
+    padding-inline-start: 4.5rem;
+  }
+}

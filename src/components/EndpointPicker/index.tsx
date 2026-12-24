@@ -1,10 +1,11 @@
 // Searchable endpoint dropdown for the API testing tool: categories on the left, endpoints on the right.
 import React, {useEffect, useMemo, useRef, useState, type ReactNode} from 'react';
 import clsx from 'clsx';
+import MethodBadge from '@/components/MethodBadge';
 
 import styles from './styles.module.css';
 
-export type PickerItem = {
+type PickerItem = {
   id: string;
   method: string;
   path: string;
@@ -26,10 +27,6 @@ function groupItems(items: PickerItem[]): Category[] {
     c.items.push(item);
   }
   return categories;
-}
-
-export function MethodBadge({method}: {method: string}): ReactNode {
-  return <span className={clsx(styles.method, styles[method.toLowerCase()])}>{method}</span>;
 }
 
 export default function EndpointPicker({

@@ -1,4 +1,4 @@
-# Builds the Docusaurus portal and deploys it to GitHub Pages.
+# Builds the portal and deploys it to GitHub Pages.
 # (The file keeps the name of GitHub's Pages starter workflow, but nothing here uses Jekyll.)
 #
 # Setup, once: Settings > Pages > Build and deployment > Source: GitHub Actions.
@@ -40,8 +40,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # `npm run build` prepares the spec, generates the API reference, runs the
-      # public-safety check and builds the site.
+      # `npm run build` prepares the spec, runs the public-safety check, builds the
+      # site and checks its links.
       - name: Build
         run: npm run build
         env:
@@ -51,7 +51,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:
-          path: build
+          path: dist/client
 
   deploy:
     needs: build

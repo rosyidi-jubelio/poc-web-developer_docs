@@ -264,40 +264,7 @@
   padding: 0.75rem 0.6rem;
 }
 
-.method {
-  flex: none;
-  min-width: 3.3rem;
-  text-align: center;
-  font-size: 0.68rem;
-  font-weight: 700;
-  border-radius: 0.25rem;
-  padding: 0.15rem 0.4rem;
-  color: var(--jbl-primary);
-  background: #eef1fe;
-}
-
-.get {
-  color: var(--jbl-primary);
-  background: #eef1fe;
-}
-
-.post {
-  color: #2e7d32;
-  background: #e8f5e9;
-}
-
-.put,
-.patch {
-  color: #b45309;
-  background: #fef3c7;
-}
-
-.delete {
-  color: #c62828;
-  background: #fdecec;
-}
-
-.selected .get {
+.selected :global(.jbl-endpoint__method--get) {
   background: #ffffff;
 }
 

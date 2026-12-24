@@ -1,9 +1,10 @@
 import React, {type ReactNode} from 'react';
 import clsx from 'clsx';
-import {Highlight} from 'prism-react-renderer';
-import {usePrismTheme} from '@docusaurus/theme-common';
+import {Highlight, themes} from 'prism-react-renderer';
 
 import styles from './styles.module.css';
+
+const theme = themes.github;
 
 export default function JsonEditor({
   value,
@@ -14,7 +15,6 @@ export default function JsonEditor({
   onChange: (value: string) => void;
   invalid?: boolean;
 }): ReactNode {
-  const theme = usePrismTheme();
   return (
     <div
       className={clsx(styles.root, invalid && styles.invalid)}

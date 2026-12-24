@@ -1,7 +1,6 @@
 // One section of an API page (Header, Query, Body, Parameters, Example): a heading that
 // the right-hand table of contents lists, and a Show less / Show more toggle.
 import React, {useState, type ReactNode} from 'react';
-import Heading from '@theme/Heading';
 
 export default function ApiSection({
   id,
@@ -16,9 +15,7 @@ export default function ApiSection({
   return (
     <section className="jbl-api-section">
       <div className="jbl-api-section__head">
-        <Heading as="h3" id={id} data-toc={title}>
-          {title}
-        </Heading>
+        <h3 id={id}>{title}</h3>
         <button
           type="button"
           className="jbl-api-section__toggle"

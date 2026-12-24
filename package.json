@@ -2,60 +2,53 @@
   "name": "jubelio-developer-docs",
   "version": "0.0.0",
   "private": true,
+  "type": "module",
   "scripts": {
-    "docusaurus": "docusaurus",
-    "start": "docusaurus start",
-    "build": "docusaurus build",
-    "swizzle": "docusaurus swizzle",
-    "deploy": "docusaurus deploy",
-    "clear": "docusaurus clear",
-    "serve": "docusaurus serve",
-    "write-translations": "docusaurus write-translations",
-    "write-heading-ids": "docusaurus write-heading-ids",
-    "typecheck": "tsc",
+    "start": "vite dev",
+    "build": "vite build",
+    "serve": "serve dist/client",
+    "typecheck": "tsc --noEmit",
     "sync:spec": "node scripts/sync-openapi.mjs",
-    "gen:api": "rm -rf docs/api && docusaurus gen-api-docs all && node scripts/api-categories.mjs",
-    "prepare:api": "npm run sync:spec && npm run gen:api",
     "check:public": "node scripts/check-public.mjs",
-    "prestart": "npm run prepare:api",
-    "prebuild": "npm run prepare:api && npm run check:public",
-    "update:spec": "node scripts/sync-openapi.mjs --update"
+    "check:links": "node scripts/check-links.mjs",
+    "prebuild": "npm run sync:spec && npm run check:public",
+    "postbuild": "npm run check:links",
+    "update:spec": "node scripts/sync-openapi.mjs --update",
+    "prestart": "npm run sync:spec"
   },
   "dependencies": {
-    "@docusaurus/core": "3.10.2",
-    "@docusaurus/faster": "3.10.2",
-    "@docusaurus/preset-classic": "3.10.2",
-    "@docusaurus/theme-mermaid": "3.10.2",
-    "@mdx-js/react": "^3.0.0",
+    "@fumadocs/json-schema": "^0.3.12",
+    "@tanstack/react-router": "1.170.46",
+    "@tanstack/react-start": "1.170.0",
+    "@tanstack/start-static-server-functions": "1.167.44",
     "clsx": "^2.0.0",
-    "docusaurus-plugin-openapi-docs": "5.2.0",
-    "docusaurus-theme-openapi-docs": "5.2.0",
-    "postman-collection": "5.3.1",
+    "fumadocs-core": "17.0.5",
+    "fumadocs-mdx": "16.1.6",
+    "fumadocs-openapi": "13.0.2",
+    "fumadocs-ui": "17.0.5",
+    "mermaid": "^11.0.0",
     "prism-react-renderer": "^2.3.0",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remark-parse": "^11.0.0",
+    "remark-rehype": "^11.1.2",
+    "unified": "^11.0.5"
   },
   "devDependencies": {
-    "@docusaurus/module-type-aliases": "3.10.2",
-    "@docusaurus/tsconfig": "3.10.2",
-    "@docusaurus/types": "3.10.2",
-    "@types/react": "^19.0.0",
-    "typescript": "~6.0.2",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/mdx": "^2.0.14",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "remark-directive": "^4.0.0",
+    "serve": "^14.2.8",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.1",
     "yaml": "2.9.1"
   },
-  "browserslist": {
-    "production": [
-      ">0.5%",
-      "not dead",
-      "not op_mini all"
-    ],
-    "development": [
-      "last 3 chrome version",
-      "last 3 firefox version",
-      "last 5 safari version"
-    ]
-  },
   "engines": {
-    "node": ">=20.0"
+    "node": ">=22.19.0"
   }
 }

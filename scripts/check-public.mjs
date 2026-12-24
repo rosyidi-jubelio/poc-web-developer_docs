@@ -6,16 +6,16 @@ import { fileURLToPath } from 'node:url';
 import { scan } from './public-safety.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const dirs = ['docs', 'src'];
-const skip = new Set([path.join(root, 'docs', 'api')]);
-const files = ['docusaurus.config.ts', 'sidebars.ts'];
+const dirs = ['content', 'src'];
+const skip = new Set(['routeTree.gen.ts']);
+const files = ['vite.config.ts'];
 
 async function walk(dir) {
-  if (skip.has(dir)) return;
   for (const entry of await readdir(dir, { withFileTypes: true })) {
+    if (skip.has(entry.name)) continue;
     const p = path.join(dir, entry.name);
     if (entry.isDirectory()) await walk(p);
-    else if (/\.(mdx?|tsx?|css)$/.test(entry.name)) files.push(path.relative(root, p));
+    else if (/\.(mdx?|json|tsx?|css)$/.test(entry.name)) files.push(path.relative(root, p));
   }
 }
 for (const d of dirs) await walk(path.join(root, d));

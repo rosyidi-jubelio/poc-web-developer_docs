@@ -154,6 +154,9 @@
 }
 
 .note code {
+  display: inline-block;
+  line-height: 1.4;
+  font-size: 0.75rem;
   margin-right: 0.25rem;
   white-space: nowrap;
 }

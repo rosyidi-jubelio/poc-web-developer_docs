@@ -30,7 +30,7 @@
   border: none;
   border-radius: 0;
   background: transparent;
-  font-family: var(--ifm-font-family-monospace);
+  font-family: var(--font-mono);
   font-size: 0.8rem;
   line-height: 1.6;
   white-space: pre;

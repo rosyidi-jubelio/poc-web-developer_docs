@@ -1,0 +1,5 @@
+{
+  "title": "Events",
+  "defaultOpen": true,
+  "pages": ["invoice", "payment", "price", "product", "purchase-order", "purchase-return", "sales-return"]
+}

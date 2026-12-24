@@ -2,11 +2,11 @@
 /node_modules
 
 # Production
-/build
+/dist
 
 # Generated files
-.docusaurus
-.cache-loader
+.source
+.tanstack
 
 # Misc
 .DS_Store
@@ -21,5 +21,3 @@ yarn-error.log*
 
 # Synced from the Open API spec source (npm run sync:spec)
 /spec
-# Generated from the spec (npm run gen:api)
-/docs/api

@@ -1,33 +1,32 @@
 # Jubelio App Store Developers (POC)
 
 Public documentation for developers building apps on the Jubelio App Platform, built with
-[Docusaurus](https://docusaurus.io/) 3.10 and
-[docusaurus-plugin-openapi-docs](https://github.com/PaloAltoNetworks/docusaurus-openapi-docs) 5.2.
+[Fumadocs](https://fumadocs.dev/) 17 and `fumadocs-openapi` on
+[TanStack Start](https://tanstack.com/start), and exported as a static site.
 Target domain: `developers.jubelio.com`.
 
 ## Requirements
 
-- Node.js 20 or newer
+- Node.js 22.19 or newer
 
 ## Run and build
 
 ```bash
 npm install
 npm start          # dev server on http://localhost:3000
-npm run build      # static site in build/
-npm run serve      # serve build/ locally
+npm run build      # static site in dist/client/
+npm run serve      # serve dist/client/ locally
 ```
 
-`npm start` and `npm run build` first run `prepare:api`, which prepares the committed spec and
-regenerates the API reference. `npm run build` also runs `check:public`.
+`npm start` and `npm run build` first run `sync:spec`, which prepares the committed spec.
+`npm run build` also runs `check:public` before the build and `check:links` after it.
 
 | Script | What it does |
 | ------ | ------------ |
 | `update:spec` | Copies the spec from its source into `openapi/openapi.yaml`. Run by hand, then commit. |
 | `sync:spec` | Prepares `openapi/openapi.yaml` for the site, writing derived files to `spec/`. |
-| `gen:api` | Regenerates the API reference in `docs/api/`, one folder per module and sub-module. |
-| `prepare:api` | `sync:spec` then `gen:api`. |
 | `check:public` | Fails if hand-written content contains internal details or the em-dash character. |
+| `check:links` | Fails if a built page points at a page, heading, script, style or image that does not exist. |
 | `typecheck` | Runs `tsc`. |
 
 ## Deploy to GitHub Pages
@@ -43,7 +42,8 @@ works under `https://<owner>.github.io/<repo>/`. To try the same build locally:
 
 ```bash
 BASE_URL=/poc-web-developer_docs npm run build
-BASE_URL=/poc-web-developer_docs npm run serve
+mkdir -p /tmp/site && cp -R dist/client /tmp/site/poc-web-developer_docs
+npx serve /tmp/site   # open http://localhost:3000/poc-web-developer_docs
 ```
 
 When the site moves to its own domain, add the domain in the Pages settings; `BASE_URL` then
@@ -81,28 +81,25 @@ Before writing the copy, `scripts/sync-openapi.mjs`:
    servers in the source spec, such as local, are not published.
 2. Removes details external developers do not need: every regex `pattern` on fields, and the
    format description of `merchant_id` (it is shown as a plain string).
-3. Removes modules marked `publish: false` in `scripts/api-modules.mjs`, and schemas only they
-   used.
+3. Removes components that no endpoint uses, and stops if an endpoint fits no folder in
+   `scripts/api-modules.mjs`.
 4. Scans the result with `scripts/public-safety.mjs` and stops if it finds internal details
    (internal identifiers, internal headers, service or host names, storage names) or the em-dash
    character. Fix those in the source spec, not here. The word "tenant" only produces a warning,
    since the public term is "merchant".
 
 `sync:spec` (run by `start` and `build`) applies the same steps to the committed copy, then
-writes the derived files to `spec/` (gitignored) and the API reference goes to `docs/api/`
-(gitignored).
+writes the derived files to `spec/` (gitignored). The API reference pages are generated from them
+at build time, without writing files.
 
 ## API modules
 
-The API reference mirrors the Open API modules. `scripts/api-modules.mjs` maps each spec tag to
-a module folder. Modules that are not `flat` are split into sub-modules by the first path segment,
-so `/stores` and `/stores/{id}` would both land in `merchant/stores`. A tag can also set its
-sub-module with `sub`, which is how the several Catalogue tags (all under `/catalog/...`) and WMS
-tags (all under `/wms/...`) get their own folders. A tag with `prefix` uses the segment after it, so
-Finance paths (all under `/finance/...`) split by their second segment:
+The API reference mirrors the Open API modules. `scripts/api-modules.mjs` lists the folders in
+sidebar order. A folder takes the operations with its `tag`. Finance has one tag for everything, so
+its folders also set a `path`:
 
 ```
-docs/api/
+/docs/api/
   auth/                    Authentication
   merchant/                Merchant
   catalogue/products/      Catalogue > Products
@@ -126,56 +123,68 @@ docs/api/
   reference/               Reference
 ```
 
-`sync:spec` writes one spec per folder to `spec/modules/` and a manifest `spec/modules.json`.
-`docusaurus.config.ts` creates one API reference config per manifest entry, and
-`scripts/api-categories.mjs` writes the sidebar labels and order. A tag that is missing from the
-map fails the sync, so new modules are not published by accident. Set `publish: false` to keep a
-module out (Orders is unpublished for now).
+An operation that fits no folder fails the sync, so new modules are not published by accident. To
+add a module or a Finance path, add its folder to the list.
+
+`sync:spec` writes these files to `spec/`:
+
+| File | Used by |
+| ---- | ------- |
+| `operations/` | API pages: one small spec per operation, holding only the schemas it uses |
+| `pages.json` | `src/lib/openapi.ts` and `vite.config.ts`: the API pages and sidebar folders |
+| `scopes.json` | The Scopes page |
+| `testing-tool.json` | The API testing tool, the only page that loads it |
 
 ## Layout
 
 ```
-docs/
-  intro.md                 Overview (served at /docs/)
-  getting-started/         Create an app, first API call
-  authentication.md        Install flow, tokens, required headers
-  embedded-apps.md         ID token
-  webhooks.md              Stub
-  api-overview.md          API reference landing page (/docs/api)
-src/pages/api-testing.tsx  API testing tool (/api-testing)
-  changelog.md
-  api/                     Generated, gitignored
+content/docs/
+  (guides)/                Guides, served under /docs; meta.json files set the sidebar order
+  api/index.md             API reference landing page (/docs/api)
 openapi/
   openapi.yaml             Committed public copy of the spec (npm run update:spec)
+public/                    Logo and favicon
 scripts/
-  sync-openapi.mjs         Spec update, preparation and module split
-  api-modules.mjs          Tag to module folder map
-  api-categories.mjs       Sidebar labels for module folders
+  sync-openapi.mjs         Spec update, preparation and split per operation
+  api-modules.mjs          API reference folders and their order
   check-public.mjs         Public-safety check for hand-written content
+  check-links.mjs          Link check of the built site
   public-safety.mjs        Shared list of blocked terms
-spec/                      Synced spec, gitignored
+spec/                      Derived files, gitignored
+src/
+  routes/                  Pages: home, docs, API testing tool, search index, 404
+  lib/openapi.ts           API reference pages and sidebar
+  lib/api-operation.ts     What an API page shows of an operation
+  lib/schema.ts            Schema helpers, also used by sync-openapi.mjs
+  lib/source.ts            Guides and API reference combined
+  components/              API page, scope table, Mermaid, footer, API testing tool parts
+source.config.ts           Markdown plugins (Mermaid, `:::info[Title]` callouts)
+vite.config.ts             Build, base path and the list of pages to export
 ```
 
 ## Theme
 
 The look follows the Jubelio Dev Console (`web-developer_console`): Nunito Sans, primary
-`#4b68ef`, navy text `#163a50`, the light blue app surface, a white header with a soft shadow and
-a filled primary active sidebar item. Light mode only, like the Dev Console. The tokens live at the
-top of `src/css/custom.css`; when the Dev Console tokens in `src/app/styles/globals.css` change,
+`#4b68ef`, navy text `#163a50`, the light blue app surface, a white header and a
+light primary tint for the active sidebar item. Light mode only, like the Dev Console. The tokens
+live at the top of `src/styles/app.css`; when the Dev Console tokens in `src/app/styles/globals.css` change,
 update them there. The logo and favicon are copied from the Dev Console `public/` folder.
 
-### API reference tables
+### API reference pages
 
-Request bodies, response bodies and parameters render as Properties / Type / Description tables
-with expand and collapse for nested objects, instead of the plugin's default tree. The table is
-`src/components/SchemaTable`, wired in by overriding the theme components `src/theme/Schema` and
-`src/theme/ParamsDetails`. API pages show code samples below the content and a link to the API
-testing tool instead of the plugin's inline Try it panel (`src/theme/ApiExplorer`). Check these
-overrides when upgrading `docusaurus-theme-openapi-docs`.
+`src/lib/api-operation.ts` turns an operation of the spec into what its page shows, and
+`src/components/ApiOperation` renders it: required scope, URL and a link to the API testing tool,
+then the description, the request and the success response. Fields are listed in Properties / Type /
+Description tables (`src/components/SchemaTable`). Error responses are left out because they share
+the format described in the API overview. `fumadocs-openapi` only reads the spec and creates the
+pages.
+
+An example without a value in the spec is built from the schema, using each field's `example`. Set
+`example` on fields in the spec to get realistic values.
 
 ### API testing tool
 
-`/api-testing` (`src/pages/api-testing.tsx`) is a separate page for sending real requests: pick
+`/api-testing` (`src/routes/api-testing.tsx`) is a separate page for sending real requests: pick
 an endpoint, enter an access token and merchant ID, fill parameters and body, and see the
 response. `sync:spec` writes its endpoint list to `spec/testing-tool.json`. API pages link to it
 with `?op=<operationId>`. The token is kept in page memory only.

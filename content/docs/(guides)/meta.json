@@ -1,0 +1,5 @@
+{
+  "title": "Guides",
+  "root": true,
+  "pages": ["index", "getting-started", "authentication", "scopes", "embedded-apps", "webhooks", "changelog"]
+}
