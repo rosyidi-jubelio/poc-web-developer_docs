@@ -39,7 +39,7 @@ export const methodBadges: LoaderPlugin = {
       const file = filePath ? this.storage.read(filePath) : undefined;
       const data = file?.format === 'page' ? (file.data as {_openapi?: {method?: string}}) : undefined;
       const method = data?._openapi?.method;
-      return method ? {...node, icon: createElement(MethodBadge, {method})} : node;
+      return method ? {...node, icon: createElement(MethodBadge, {method, size: 'sm'})} : node;
     },
   },
 };

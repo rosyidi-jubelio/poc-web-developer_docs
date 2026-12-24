@@ -1,7 +1,6 @@
 import type {ReactNode} from 'react';
 import Link from 'fumadocs-core/link';
 import {siteTagline, withBase} from '@/lib/shared';
-import styles from './styles.module.css';
 
 const columns = [
   {
@@ -32,30 +31,30 @@ const columns = [
 
 export default function Footer(): ReactNode {
   return (
-    <footer className={styles.footer}>
-      <div className={styles.inner}>
-        <div className={styles.top}>
-          <div className={styles.brand}>
-            <Link href="/" className={styles.brandLink}>
+    <footer className="bg-[#303846] text-[0.82rem] text-[#c3c8d0]">
+      <div className="mx-auto max-w-7xl px-4 pt-7 lg:px-[2.625rem] lg:pt-8">
+        <div className="grid gap-6 pb-6 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:gap-12">
+          <div>
+            <Link href="/" className="inline-flex items-center gap-2.5 text-white">
               <img src={withBase('/img/logo.svg')} alt="Jubelio" width={26} height={26} />
-              <span>
-                <strong>Jubelio App Store</strong>
-                <small>Developers</small>
+              <span className="flex flex-col leading-[1.15]">
+                <strong className="text-[0.95rem] font-bold">Jubelio App Store</strong>
+                <small className="text-[0.8rem] text-[#a5b4fc]">Developers</small>
               </span>
             </Link>
-            <p>
+            <p className="mt-2.5 max-w-80 text-[0.8rem] leading-normal text-[#9aa1ad]">
               {siteTagline}. Guides, API reference and tools for building apps that merchants install from the
               Jubelio App Store.
             </p>
           </div>
-          <nav className={styles.columns} aria-label="Footer">
+          <nav className="grid grid-cols-2 gap-x-8 gap-y-5 md:grid-cols-3" aria-label="Footer">
             {columns.map((column) => (
-              <div key={column.title} className={styles.column}>
-                <h3>{column.title}</h3>
-                <ul>
+              <div key={column.title}>
+                <h3 className="mb-2 text-[0.7rem] font-bold tracking-[0.06em] text-white uppercase">{column.title}</h3>
+                <ul className="space-y-1">
                   {column.items.map((item) => (
                     <li key={item.label}>
-                      <Link href={item.to}>{item.label}</Link>
+                      <Link href={item.to} className="transition-colors hover:text-white">{item.label}</Link>
                     </li>
                   ))}
                 </ul>
@@ -63,9 +62,9 @@ export default function Footer(): ReactNode {
             ))}
           </nav>
         </div>
-        <div className={styles.bottom}>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/12 pt-3.5 pb-4 text-xs text-[#9aa1ad]">
           <span>© {new Date().getFullYear()} Jubelio. All rights reserved.</span>
-          <a href="https://jubelio.com">jubelio.com</a>
+          <a href="https://jubelio.com" className="text-[#c3c8d0] transition-colors hover:text-white">jubelio.com</a>
         </div>
       </div>
     </footer>

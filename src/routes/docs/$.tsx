@@ -66,7 +66,7 @@ function Page() {
     const operation = JSON.parse(data.operation) as Operation;
     return (
       <DocsPage footer={pager} toc={operationToc(operation)} breadcrumb={{includePage: true}}>
-        <DocsTitle className="jbl-api-title">{data.title}</DocsTitle>
+        <DocsTitle className="text-[1.875rem] font-extrabold">{data.title}</DocsTitle>
         <DocsBody>
           <ApiOperation operation={operation} />
         </DocsBody>

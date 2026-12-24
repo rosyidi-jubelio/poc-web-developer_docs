@@ -14,11 +14,11 @@ export default function ScopeTable(): ReactNode {
           <Heading as="h3" id={`module-${group.id}`}>
             {group.label}
           </Heading>
-          <div className="jbl-scopes-scroll">
-            <table className="jbl-scopes-table">
+          <div className="mb-5 overflow-x-auto">
+            <table className="mb-0 table w-full table-fixed [&_td]:align-top">
               <colgroup>
-                <col className="jbl-scopes-col-scope" />
-                <col className="jbl-scopes-col-allows" />
+                <col className="w-[36%]" />
+                <col className="w-[22%]" />
                 <col />
               </colgroup>
               <thead>
@@ -30,9 +30,9 @@ export default function ScopeTable(): ReactNode {
               </thead>
               <tbody>
                 {group.scopes.map((scope) => (
-                  <tr key={scope.code} id={scope.code}>
+                  <tr key={scope.code} id={scope.code} className="scroll-mt-32 target:bg-fd-accent">
                     <td>
-                      <code>
+                      <code className="wrap-anywhere">
                         {scope.code.split(/(?<=[._])/).map((part, i) => (
                           <React.Fragment key={i}>
                             {i > 0 && <wbr />}
@@ -43,10 +43,10 @@ export default function ScopeTable(): ReactNode {
                     </td>
                     <td>{scope.name}</td>
                     <td>
-                      <ul className="jbl-scopes-endpoints">
+                      <ul className="mt-0 mb-0 list-none p-0">
                         {scope.endpoints.map((endpoint) => (
-                          <li key={endpoint.doc}>
-                            <MethodBadge method={endpoint.method} />
+                          <li key={endpoint.doc} className="mt-[0.15rem] mb-[0.15rem] flex items-baseline gap-2 p-0">
+                            <MethodBadge method={endpoint.method} size="sm" />
                             <Link href={endpoint.doc}>{endpoint.summary}</Link>
                           </li>
                         ))}

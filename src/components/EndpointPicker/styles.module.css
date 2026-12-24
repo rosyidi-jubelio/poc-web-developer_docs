@@ -264,7 +264,7 @@
   padding: 0.75rem 0.6rem;
 }
 
-.selected :global(.jbl-endpoint__method--get) {
+.selected [data-method='get'] {
   background: #ffffff;
 }
 

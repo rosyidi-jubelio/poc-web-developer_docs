@@ -10,21 +10,33 @@ import {hasRequest, type Example, type Operation} from '@/lib/api-operation';
 
 function ExampleBlock({example}: {example: Example}): ReactNode {
   return (
-    <div className="jbl-example">
-      {example.name && <div className="jbl-example__name">{example.name}</div>}
+    <div className="not-first:mt-3 [&_figure]:m-0 [&_figure]:leading-[1.6]">
+      {example.name && <div className="mb-1 text-[0.8rem] font-semibold text-subtle">{example.name}</div>}
       <DynamicCodeBlock lang="json" code={example.json} codeblock={{viewportProps: {className: 'max-h-none'}}} />
     </div>
+  );
+}
+
+function PartHeading({id, children}: {id: string; children: string}): ReactNode {
+  return (
+    <h2 id={id} className="mt-7 mb-3 scroll-mt-32 text-xl font-bold xl:scroll-mt-24">
+      {children}
+    </h2>
   );
 }
 
 export default function ApiOperation({operation}: {operation: Operation}): ReactNode {
   const {body, response} = operation;
   return (
-    <div className="jbl-api">
+    <div className="text-[0.9375rem] leading-[1.6]">
       <EndpointHeader operation={operation} />
-      {operation.description && <Markdown md={operation.description} />}
+      {operation.description && (
+        <div className="api-description">
+          <Markdown md={operation.description} />
+        </div>
+      )}
 
-      {hasRequest(operation) && <h2 id="request">Request</h2>}
+      {hasRequest(operation) && <PartHeading id="request">Request</PartHeading>}
       {operation.params.map((group) => (
         <ApiSection key={group.id} id={group.id} title={group.title}>
           <FieldTable
@@ -54,7 +66,7 @@ export default function ApiOperation({operation}: {operation: Operation}): React
         </>
       )}
 
-      <h2 id="response">Response</h2>
+      <PartHeading id="response">Response</PartHeading>
       {response ? (
         <>
           <ApiSection id="response-parameters" title="Parameters">
