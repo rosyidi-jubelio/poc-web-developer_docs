@@ -1,28 +1,33 @@
 // The response of the last request: status, headers and body, as formatted JSON or as received.
 import {useState, type ReactNode} from 'react';
-import clsx from 'clsx';
+import {cn} from 'cn';
 import {DynamicCodeBlock} from 'fumadocs-ui/components/dynamic-codeblock';
 import CopyButton from '@/components/CopyButton';
+import {ToggleGroup, ToggleGroupItem} from '@/components/ui/toggle-group';
 import {formatJson} from './json';
-
-import styles from './styles.module.css';
 
 export type Result = {status: number; statusText: string; ms: number; headers: [string, string][]; body: string};
 
+type Mode = 'pretty' | 'raw';
+
 export default function ResponsePanel({result, error}: {result: Result | null; error: string | null}): ReactNode {
-  const [responseMode, setResponseMode] = useState<'pretty' | 'raw'>('pretty');
+  const [mode, setMode] = useState<Mode>('pretty');
   const responseJson = result ? formatJson(result.body, 'pretty') : null;
 
   return (
     <>
-      <div className={styles.blockHead}>
+      <div className="mt-7 mb-3 flex items-start justify-between gap-3">
         <div>
-          <h2 className={styles.section}>Response</h2>
-          <div className={styles.status}>
+          <h2 className="text-[0.95rem] font-bold">Response</h2>
+          <div className="mt-1 flex items-center gap-2.5 text-[0.82rem] text-subtle">
             Status:
             {result && (
               <>
-                <span className={clsx(styles.badge, result.status < 400 ? styles.ok : styles.fail)}>
+                <span
+                  className={cn(
+                    'rounded px-2 py-0.5 text-[0.8rem] font-bold',
+                    result.status < 400 ? 'bg-[#dcfce7] text-[#166534]' : 'bg-[#fde8e8] text-[#b42318]',
+                  )}>
                   {result.status} {result.statusText}
                 </span>
                 <span>{result.ms} ms</span>
@@ -30,35 +35,41 @@ export default function ResponsePanel({result, error}: {result: Result | null; e
             )}
           </div>
         </div>
-        <div className={styles.actions}>
+        <div className="flex items-center gap-2">
           {responseJson !== null && (
-            <div className={styles.toggle} role="group" aria-label="Response view">
-              {(['pretty', 'raw'] as const).map((mode) => (
-                <button
-                  key={mode}
-                  type="button"
-                  aria-pressed={responseMode === mode}
-                  className={clsx(responseMode === mode && styles.active)}
-                  onClick={() => setResponseMode(mode)}>
-                  {mode === 'pretty' ? 'Pretty' : 'Raw'}
-                </button>
-              ))}
-            </div>
+            <ToggleGroup
+              variant="outline"
+              size="sm"
+              spacing={0}
+              aria-label="Response view"
+              value={[mode]}
+              onValueChange={([next]) => next && setMode(next as Mode)}>
+              <ToggleGroupItem value="pretty" className="aria-pressed:bg-accent aria-pressed:text-primary">
+                Pretty
+              </ToggleGroupItem>
+              <ToggleGroupItem value="raw" className="aria-pressed:bg-accent aria-pressed:text-primary">
+                Raw
+              </ToggleGroupItem>
+            </ToggleGroup>
           )}
-          <CopyButton className={styles.copy} text={result ? (responseMode === 'pretty' && responseJson) || result.body : ''} />
+          <CopyButton text={result ? (mode === 'pretty' && responseJson) || result.body : ''} />
         </div>
       </div>
 
-      <div className={styles.responseArea}>
-        {error && <div className={styles.error}>{error}</div>}
-        {!result && !error && (
-          <div className={styles.placeholder}>Send a request to see the response here.</div>
+      <div className="flex min-h-56 flex-1 flex-col">
+        {error && (
+          <div className="rounded-md border border-[#f5b5b5] bg-[#fde8e8] px-4 py-3 text-sm text-[#b42318]">{error}</div>
         )}
-        {result && <ResponseBody text={result.body} formatted={responseMode === 'pretty' ? responseJson : null} />}
+        {!result && !error && (
+          <div className="flex min-h-56 flex-1 items-center justify-center rounded-md bg-muted text-[0.85rem] text-[#9aa5b1]">
+            Send a request to see the response here.
+          </div>
+        )}
+        {result && <ResponseBody text={result.body} formatted={mode === 'pretty' ? responseJson : null} />}
         {result && result.headers.length > 0 && (
-          <details className={styles.headers}>
-            <summary>Response headers</summary>
-            <pre className={styles.code}>{result.headers.map(([k, v]) => `${k}: ${v}`).join('\n')}</pre>
+          <details className="mt-4">
+            <summary className="mb-2 cursor-pointer text-[0.85rem] font-semibold">Response headers</summary>
+            <Code>{result.headers.map(([k, v]) => `${k}: ${v}`).join('\n')}</Code>
           </details>
         )}
       </div>
@@ -66,11 +77,14 @@ export default function ResponsePanel({result, error}: {result: Result | null; e
   );
 }
 
+export function Code({children}: {children: string}): ReactNode {
+  return <pre className="max-h-112 overflow-auto text-[0.8rem] leading-[1.6]">{children}</pre>;
+}
+
 function ResponseBody({text, formatted}: {text: string; formatted: string | null}): ReactNode {
-  if (!text) return <pre className={styles.code}>(empty body)</pre>;
-  if (formatted === null) return <pre className={styles.code}>{text}</pre>;
+  if (formatted === null) return <Code>{text || '(empty body)'}</Code>;
   return (
-    <div className={styles.json}>
+    <div className="[&_figure]:m-0 [&_pre]:text-[0.8rem] [&_pre]:leading-[1.6]">
       <DynamicCodeBlock lang="json" code={formatted} />
     </div>
   );

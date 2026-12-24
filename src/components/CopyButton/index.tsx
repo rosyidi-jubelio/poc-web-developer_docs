@@ -1,6 +1,8 @@
 import {useState, type ReactNode} from 'react';
+import {Check, Copy} from 'lucide-react';
+import {Button} from '@/components/ui/button';
 
-export default function CopyButton({text, className}: {text: string; className: string}): ReactNode {
+export default function CopyButton({text}: {text: string}): ReactNode {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     try {
@@ -12,12 +14,9 @@ export default function CopyButton({text, className}: {text: string; className: 
     }
   };
   return (
-    <button type="button" className={className} disabled={!text} onClick={copy}>
-      <svg viewBox="0 0 24 24" aria-hidden>
-        <rect x="9" y="9" width="11" height="11" rx="2" />
-        <path d="M5 15V6a2 2 0 0 1 2-2h9" />
-      </svg>
+    <Button variant="secondary" size="sm" disabled={!text} onClick={copy}>
+      {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
       {copied ? 'Copied' : 'Copy'}
-    </button>
+    </Button>
   );
 }

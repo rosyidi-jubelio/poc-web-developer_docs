@@ -1,60 +1,91 @@
 @import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&display=swap');
 @import 'tailwindcss';
-@import 'fumadocs-ui/css/neutral.css';
+@import 'fumadocs-ui/css/shadcn.css';
 @import 'fumadocs-ui/css/preset.css';
+@import 'tw-animate-css';
+
+/* Used by the shadcn components in src/components/ui */
+@custom-variant data-horizontal (&:where([data-orientation='horizontal']));
+@custom-variant data-vertical (&:where([data-orientation='vertical']));
 
 /**
- * Theme aligned with the Jubelio Dev Console (web-developer_console):
- * Nunito Sans, primary #4b68ef, navy text #163a50, light blue accents.
- * Light mode only, like the Dev Console.
+ * shadcn theme, aligned with the Jubelio Dev Console (web-developer_console): Nunito Sans,
+ * primary #4b68ef, navy text #163a50, light blue accents. Light mode only, like the Dev
+ * Console. Fumadocs reads the same values through its shadcn.css (fd-*).
  */
 :root {
-  --jbl-primary: #4b68ef;
-  --jbl-foreground: #163a50;
-  --jbl-border: #eceff1;
-  --jbl-separator: #d4d5d6;
-  --jbl-surface: #f1f9ff;
-  --jbl-semantic: #e3f2fd;
-  --jbl-danger: #df4d4d;
-  --jbl-navbar-height: 4rem;
+  --radius: 0.5rem;
+  --background: #ffffff;
+  --foreground: #163a50;
+  --card: #ffffff;
+  --card-foreground: #163a50;
+  --popover: #ffffff;
+  --popover-foreground: #163a50;
+  --primary: #4b68ef;
+  --primary-foreground: #ffffff;
+  --secondary: #f3f5f7;
+  --secondary-foreground: #163a50;
+  --muted: #f7f8fa;
+  --muted-foreground: #5d6f7d;
+  --accent: #eef1fe;
+  --accent-foreground: #163a50;
+  --destructive: #df4d4d;
+  --border: #e3e7ea;
+  --input: #d4d5d6;
+  --ring: #4b68ef;
+  --placeholder: #a8b3bd;
+  --surface: #f1f9ff;
+  --semantic: #e3f2fd;
+  --line: #eceff1;
 
-  --color-fd-background: #ffffff;
-  --color-fd-foreground: #163a50;
-  --color-fd-muted: #f7f8fa;
-  --color-fd-muted-foreground: #5d6f7d;
-  --color-fd-popover: #ffffff;
-  --color-fd-popover-foreground: #163a50;
-  --color-fd-card: #ffffff;
-  --color-fd-card-foreground: #163a50;
-  --color-fd-border: #e3e7ea;
-  --color-fd-primary: #4b68ef;
-  --color-fd-primary-foreground: #ffffff;
-  --color-fd-secondary: #f3f5f7;
-  --color-fd-secondary-foreground: #163a50;
-  --color-fd-accent: #eef1fe;
-  --color-fd-accent-foreground: #163a50;
-  --color-fd-ring: #4b68ef;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #163a50;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eef1fe;
+  --sidebar-accent-foreground: #163a50;
+  --sidebar-border: #eceff1;
+  --sidebar-ring: #4b68ef;
 }
 
 @theme {
   --font-sans: 'Nunito Sans', ui-sans-serif, system-ui, sans-serif;
 }
 
-/* Colors next to the Fumadocs ones (fd-*) */
 @theme inline {
-  --color-line: var(--jbl-border);
-  --color-line-strong: var(--jbl-separator);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Not part of shadcn */
+  --color-placeholder: var(--placeholder);
+  --color-surface: var(--surface);
+  --color-semantic: var(--semantic);
+  --color-line: var(--line);
   --color-subtle: #6b7785;
   --color-soft: #4d6474;
-  --color-danger: var(--jbl-danger);
 }
 
 /* Home page hero: soft blue glow, with a faint grid on top */
 @utility hero-glow {
   background:
-    radial-gradient(36rem 20rem at 15% 10%, var(--jbl-semantic), transparent 70%),
+    radial-gradient(36rem 20rem at 15% 10%, var(--semantic), transparent 70%),
     radial-gradient(34rem 20rem at 85% 20%, rgba(33, 150, 243, 0.1), transparent 70%),
-    var(--jbl-surface);
+    var(--surface);
 }
 
 @utility hero-grid {
@@ -99,7 +130,7 @@ html > body[data-scroll-locked] {
 
 /* Docs sidebar: caret on the left of the label, modules in bold, method badge before endpoints */
 #nd-sidebar {
-  border-inline-end: 1px solid var(--jbl-border);
+  border-inline-end: 1px solid var(--line);
 }
 
 :is(#nd-sidebar, #nd-sidebar-mobile) button[aria-expanded] > svg[data-icon] {
@@ -122,7 +153,7 @@ html > body[data-scroll-locked] {
 
 :is(#nd-sidebar, #nd-sidebar-mobile) .base-ui-scroll-area-content > div > button {
   font-weight: 700;
-  color: var(--jbl-foreground);
+  color: var(--foreground);
 }
 
 :is(#nd-sidebar, #nd-sidebar-mobile) span:has(> [data-method]) {

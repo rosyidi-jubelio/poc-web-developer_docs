@@ -158,6 +158,7 @@ src/
   lib/schema.ts            Schema helpers, also used by sync-openapi.mjs
   lib/source.ts            Guides and API reference combined
   components/              API page, scope table, Mermaid, footer, API testing tool parts
+  components/ui/           shadcn components
 source.config.ts           Markdown plugins (Mermaid, `:::info[Title]` callouts)
 vite.config.ts             Build, base path and the list of pages to export
 ```
@@ -169,6 +170,10 @@ The look follows the Jubelio Dev Console (`web-developer_console`): Nunito Sans,
 light primary tint for the active sidebar item. Light mode only, like the Dev Console. The tokens
 live at the top of `src/styles/app.css`; when the Dev Console tokens in `src/app/styles/globals.css` change,
 update them there. The logo and favicon are copied from the Dev Console `public/` folder.
+
+Components are styled with Tailwind. The API testing tool uses shadcn with the same style as the
+Dev Console (`base-nova`, on Base UI); add a component with `npx shadcn@latest add <name>`. The
+navbar, sidebar and search come from Fumadocs, which reads the same theme tokens.
 
 ### API reference pages
 

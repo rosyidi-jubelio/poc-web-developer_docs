@@ -126,7 +126,7 @@ export function FieldTable({
                       <span className="mr-[0.6rem] w-[0.95rem] flex-none" />
                     )}
                     <Chip>{r.name}</Chip>
-                    {showRequired && r.required && <span className="text-xs font-semibold text-danger">Required</span>}
+                    {showRequired && r.required && <span className="text-xs font-semibold text-destructive">Required</span>}
                   </div>
                 </td>
                 <td className={cell(i)}>

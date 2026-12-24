@@ -17,15 +17,19 @@
     "prestart": "npm run sync:spec"
   },
   "dependencies": {
+    "@base-ui/react": "^1.10.0",
     "@fumadocs/json-schema": "^0.3.12",
     "@tanstack/react-router": "1.170.46",
     "@tanstack/react-start": "1.170.0",
     "@tanstack/start-static-server-functions": "1.167.44",
+    "class-variance-authority": "^0.7.1",
     "clsx": "^2.0.0",
+    "cn": "^0.5.2",
     "fumadocs-core": "17.0.5",
     "fumadocs-mdx": "16.1.6",
     "fumadocs-openapi": "13.0.2",
     "fumadocs-ui": "17.0.5",
+    "lucide-react": "^1.96.0",
     "mermaid": "^11.0.0",
     "prism-react-renderer": "^2.3.0",
     "react": "^19.3.1",
@@ -44,6 +48,7 @@
     "remark-directive": "^4.0.0",
     "serve": "^14.2.8",
     "tailwindcss": "^4.3.5",
+    "tw-animate-css": "^1.5.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.1",
     "yaml": "2.9.1"
