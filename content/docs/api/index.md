@@ -13,6 +13,15 @@ The Open API is organized by module. Each module groups related endpoints.
 | Finance | Sales orders, invoices and sales returns; purchase orders, bills and purchase returns; customer and supplier payments, cash and bank transactions, contacts, fixed assets, accounts, taxes and journals |
 | Reference | Indonesian regions: provinces, cities, districts and subdistricts |
 
+## Base URL
+
+```text
+https://kong.rnd.jubelio.io/openapi/v1
+```
+
+Only `POST /oauth/token` is on another host, see
+[Authentication](/docs/authentication#2-exchange-the-code-for-tokens).
+
 ## Requests
 
 Every call except `POST /oauth/token` sends these headers. See [Authentication](/docs/authentication).
@@ -32,11 +41,17 @@ A successful response holds the result in `data`, an object or a list:
 }
 ```
 
+Endpoints that create or change data usually return only an id or a status. Read the full record
+with the matching `GET` endpoint.
+
+Every response from an API endpoint has an `X-Request-ID` header. Include it when you contact support.
+
+## Pagination
+
 To read every page of a list, request the next `page` until a page returns fewer items than
 `page_size`. Lists do not return a total.
 
-Endpoints that create or change data usually return only an id or a status. Read the full record
-with the matching `GET` endpoint.
+## Errors
 
 A failed response has no `data`, only the problem:
 
@@ -52,5 +67,3 @@ A failed response has no `data`, only the problem:
 
 `POST /oauth/token` is different: it returns the token fields directly, and its errors are
 `{ "error", "error_description" }`.
-
-Every response from an API endpoint has an `X-Request-ID` header. Include it when you contact support.

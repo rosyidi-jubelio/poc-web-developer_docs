@@ -2,10 +2,14 @@
 title: Scopes
 ---
 
-import ScopeTable from '@/components/ScopeTable';
+import ScopeTable, {scopeToc} from '@/components/ScopeTable';
 
-A scope is a permission your app asks for. Every endpoint needs exactly one scope, and an access
-token can only call the endpoints whose scope the merchant approved.
+export const extraToc = scopeToc;
+
+A scope is a permission your app asks for. Most endpoints need exactly one scope, and an access
+token can only call the endpoints whose scope the merchant approved. A few endpoints, such as
+[Get Merchant Profile](/docs/api/merchant/get-merchant) and the Indonesian regions, need no scope:
+any valid access token can call them.
 
 ## How your app gets scopes
 
@@ -19,12 +23,12 @@ Ask only for the scopes your app uses. Adding a scope later means submitting a n
 which is reviewed, and merchants approve its scopes with that version.
 
 A call to an endpoint whose scope the token does not have gets `403` with
-`error.code: endpoint_not_authorized`. The message names the missing scope.
+the code `endpoint_not_authorized`.
 
 ## All scopes
 
-Every API reference page shows its scope under **Required scope**. The table below lists every
-scope and the endpoints it unlocks. The token endpoint needs no scope.
+Every API reference page shows its scope under **Required scope**. The tables below list every
+scope and the endpoints it unlocks.
 
 A `write` or `create` scope does not include reading: an app that lists products and updates them
 needs both `catalog.product.read` and `catalog.product.write`.

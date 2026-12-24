@@ -9,7 +9,7 @@ An invoice is created or changed.
 | Event code | `invoice` |
 | Actions | `updated` |
 | Record id in `data` | `invoice_id` |
-| Read the record | [`GET /invoices`](/docs/api/finance/invoices/list-invoices) |
+| Read the record | [`GET /finance/invoices`](/docs/api/finance/invoices/list-invoices) |
 
 ## `updated`
 
@@ -30,6 +30,6 @@ Sent when an invoice is created or changed.
 
 ## Read the record
 
-Call [`GET /invoices`](/docs/api/finance/invoices/list-invoices) with the access token and `Jubelio-Merchant-Id` of the merchant in the payload, and find the invoice whose `invoice_id` matches.
+Call [`GET /finance/invoices`](/docs/api/finance/invoices/list-invoices) with the access token and `Jubelio-Merchant-Id` of the merchant in the payload, and find the invoice whose `invoice_id` matches.
 
 See [Webhooks](/docs/webhooks) for headers, verification and retries.

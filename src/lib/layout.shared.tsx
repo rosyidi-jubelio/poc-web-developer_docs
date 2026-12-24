@@ -5,7 +5,6 @@ export const siteLinks: MainItemType[] = [
   {text: 'Guides', url: '/docs'},
   {text: 'API Reference', url: '/docs/api', active: 'nested-url'},
   {text: 'API Testing', url: '/api-testing'},
-  {text: 'Changelog', url: '/docs/changelog'},
 ];
 
 export function baseOptions(): BaseLayoutProps {

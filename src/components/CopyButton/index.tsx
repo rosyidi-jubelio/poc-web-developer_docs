@@ -2,7 +2,7 @@ import {useState, type ReactNode} from 'react';
 import {Check, Copy} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 
-export default function CopyButton({text}: {text: string}): ReactNode {
+export default function CopyButton({text, iconOnly}: {text: string; iconOnly?: boolean}): ReactNode {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     try {
@@ -13,10 +13,16 @@ export default function CopyButton({text}: {text: string}): ReactNode {
       setCopied(false);
     }
   };
+  const label = copied ? 'Copied' : 'Copy';
   return (
-    <Button variant="secondary" size="sm" disabled={!text} onClick={copy}>
+    <Button
+      variant={iconOnly ? 'ghost' : 'secondary'}
+      size={iconOnly ? 'icon-sm' : 'sm'}
+      aria-label={label}
+      disabled={!text}
+      onClick={copy}>
       {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
-      {copied ? 'Copied' : 'Copy'}
+      {!iconOnly && label}
     </Button>
   );
 }

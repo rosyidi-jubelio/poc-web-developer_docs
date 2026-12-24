@@ -174,3 +174,16 @@ html > body[data-scroll-locked] {
     padding-inline-start: 4.5rem;
   }
 }
+
+/* Without the sidebar the page is centered, and a bit wider than the default 900px */
+#nd-notebook-layout[data-sidebar-collapsed='true'] #nd-page > * {
+  width: 100%;
+  max-width: 1000px;
+  margin-inline: auto;
+}
+
+@media (min-width: 1280px) {
+  #nd-notebook-layout[data-sidebar-collapsed='true'] #nd-page {
+    padding-inline-end: 4.5rem;
+  }
+}

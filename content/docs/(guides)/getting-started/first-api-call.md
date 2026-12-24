@@ -2,8 +2,11 @@
 title: Your first API call
 ---
 
-The examples use two variables: the auth host, which issues tokens, and the API base URL shown in
-the [API reference](/docs/api).
+You can follow these steps with the [sandbox](/docs/getting-started/create-an-app#4-test-in-the-sandbox),
+a test merchant with dummy data.
+
+The examples use two variables: the auth host, which issues tokens, and the API
+[base URL](/docs/api#base-url).
 
 ```bash
 export JUBELIO_AUTH_BASE="https://open-api-auth.qm-staging-k8s.jubelio.io"

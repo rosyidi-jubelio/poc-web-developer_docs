@@ -1,8 +1,8 @@
 // The response of the last request: status, headers and body, as formatted JSON or as received.
 import {useState, type ReactNode} from 'react';
 import {cn} from 'cn';
-import {DynamicCodeBlock} from 'fumadocs-ui/components/dynamic-codeblock';
 import CopyButton from '@/components/CopyButton';
+import JsonView from '@/components/JsonView';
 import {ToggleGroup, ToggleGroupItem} from '@/components/ui/toggle-group';
 import {formatJson} from './json';
 
@@ -78,14 +78,14 @@ export default function ResponsePanel({result, error}: {result: Result | null; e
 }
 
 export function Code({children}: {children: string}): ReactNode {
-  return <pre className="max-h-112 overflow-auto text-[0.8rem] leading-[1.6]">{children}</pre>;
+  return (
+    <pre className="max-h-112 flex-none overflow-auto rounded-lg border border-input bg-muted px-4 pt-3 pb-4 text-[0.8rem] leading-[1.6]">
+      {children}
+    </pre>
+  );
 }
 
 function ResponseBody({text, formatted}: {text: string; formatted: string | null}): ReactNode {
   if (formatted === null) return <Code>{text || '(empty body)'}</Code>;
-  return (
-    <div className="[&_figure]:m-0 [&_pre]:text-[0.8rem] [&_pre]:leading-[1.6]">
-      <DynamicCodeBlock lang="json" code={formatted} />
-    </div>
-  );
+  return <JsonView json={formatted} className="max-h-150 flex-none rounded-lg border-input bg-muted text-[0.8rem]" />;
 }

@@ -2,6 +2,8 @@ import {Suspense, use} from 'react';
 import {createFileRoute, notFound} from '@tanstack/react-router';
 import {createServerFn} from '@tanstack/react-start';
 import {staticFunctionMiddleware} from '@tanstack/start-static-server-functions';
+import type {TOCItemType} from 'fumadocs-core/toc';
+import {DefaultNotFound} from 'fumadocs-ui/layouts/home/not-found';
 import {DocsBody, DocsPage, DocsTitle} from 'fumadocs-ui/layouts/notebook/page';
 import ApiOperation from '@/components/ApiOperation';
 import {mdxComponents} from '@/components/mdx';
@@ -13,8 +15,13 @@ import {source} from '@/lib/source';
 
 export const Route = createFileRoute('/docs/$')({
   component: Page,
-  loader: async ({params}) => {
+  notFoundComponent: NotFound,
+  loader: async ({params, parentMatchPromise}) => {
     const slugs = (params._splat ?? '').split('/').filter(Boolean);
+    // The data of an unknown page is a missing file on the static site, so look it up first.
+    const tree = (await parentMatchPromise).loaderData?.pageTree.data;
+    const url = ['/docs', ...slugs].join('/');
+    if (tree && !tree.includes(`"url":${JSON.stringify(url)}`)) throw notFound();
     const data = await loader({data: slugs});
     if (data.type === 'docs') await docsClient.getPage(data.path)?.preload();
     return data;
@@ -40,15 +47,28 @@ const loader = createServerFn({method: 'GET'})
     return {type: 'docs' as const, title, description, path: page.path};
   });
 
+// Inside DocsPage, so that it takes the place of a page and the sidebar stays.
+function NotFound() {
+  return (
+    <DocsPage footer={{enabled: false}}>
+      <DefaultNotFound />
+    </DocsPage>
+  );
+}
+
+const titleClass = 'text-[1.875rem] font-extrabold';
+
 function Guide({path, title}: {path: string; title: string}) {
   const page = docsClient.getPage(path);
   if (!page) throw new Error(`unknown page: ${path}`);
-  const {toc} = use(page.load());
+  const {toc, _exports} = use(page.load());
+  // Headings that a component of the page renders, see ScopeTable.
+  const extraToc = (_exports.extraToc ?? []) as TOCItemType[];
   const MDX = page.body;
 
   return (
-    <DocsPage footer={pager} toc={toc}>
-      <DocsTitle>{title}</DocsTitle>
+    <DocsPage footer={pager} toc={[...toc, ...extraToc]}>
+      <DocsTitle className={titleClass}>{title}</DocsTitle>
       <DocsBody>
         <MDX components={mdxComponents} />
       </DocsBody>
@@ -66,9 +86,9 @@ function Page() {
     const operation = JSON.parse(data.operation) as Operation;
     return (
       <DocsPage footer={pager} toc={operationToc(operation)} breadcrumb={{includePage: true}}>
-        <DocsTitle className="text-[1.875rem] font-extrabold">{data.title}</DocsTitle>
+        <DocsTitle className={titleClass}>{data.title}</DocsTitle>
         <DocsBody>
-          <ApiOperation operation={operation} />
+          <ApiOperation key={operation.id} operation={operation} />
         </DocsBody>
       </DocsPage>
     );

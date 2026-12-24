@@ -15,6 +15,10 @@ on their behalf.
 
 ## Next steps
 
-- [Create an app](/docs/getting-started/create-an-app)
-- [Authentication](/docs/authentication)
-- [API reference](/docs/api)
+1. [Create an app](/docs/getting-started/create-an-app) in the Dev Console.
+2. [Test it in the sandbox](/docs/getting-started/create-an-app#4-test-in-the-sandbox), a merchant
+   with dummy data. No real merchant or review is needed.
+3. [Make your first API call](/docs/getting-started/first-api-call).
+
+Then read [Authentication](/docs/authentication) to keep your tokens fresh, and find the endpoints
+you need in the [API reference](/docs/api).

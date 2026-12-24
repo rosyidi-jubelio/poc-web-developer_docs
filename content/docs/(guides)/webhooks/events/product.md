@@ -9,7 +9,7 @@ A product is created, changed or deleted.
 | Event code | `product` |
 | Actions | `updated`, `deleted` |
 | Record id in `data` | `item_group_id` |
-| Read the record | [`GET /products`](/docs/api/catalogue/products/list-products) |
+| Read the record | [`GET /catalog/products/{item_group_id}`](/docs/api/catalogue/products/get-product) |
 
 ## `updated`
 
