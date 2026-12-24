@@ -47,7 +47,7 @@ export default function EndpointPicker({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         id="op"
-        className="group flex w-full cursor-pointer items-center gap-4 rounded-lg border border-input bg-background px-4 py-2.5 text-left outline-none hover:border-ring focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-expanded:border-ring aria-expanded:ring-3 aria-expanded:ring-ring/50">
+        className="group flex w-full cursor-pointer items-center gap-4 rounded-lg border border-input bg-background px-4 py-2.5 text-left outline-none not-aria-expanded:hover:border-ring not-aria-expanded:focus-visible:border-ring">
         <span className="text-[0.85rem] text-subtle max-sm:hidden">API name</span>
         {selected ? <ItemText item={selected} /> : <span className="flex-1">Select an endpoint</span>}
         {selected && <MethodBadge method={selected.method} />}

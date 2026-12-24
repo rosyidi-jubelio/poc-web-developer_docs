@@ -19,8 +19,8 @@ export default function JsonEditor({
   return (
     <div
       className={cn(
-        'max-h-112 min-h-56 resize-y overflow-auto rounded-lg border border-input focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50',
-        invalid && 'border-destructive focus-within:border-destructive focus-within:ring-destructive/20',
+        'max-h-112 min-h-56 resize-y overflow-auto rounded-lg border border-input focus-within:border-ring',
+        invalid && 'border-destructive focus-within:border-destructive',
       )}
       style={{background: theme.plain.backgroundColor, color: theme.plain.color}}>
       <div className="grid min-h-full min-w-max">
